@@ -31,8 +31,20 @@ function loadImg(path) {
 }
 
 // Draws a native image onto the p5 canvas (respects push/pop and transforms)
-function drawImg(img, x, y, w, h) {
-  drawingContext.drawImage(img, x, y, w, h);
+function drawImg(img, ...args) {
+  if (!img) return;
+
+  if (args.length === 4) {
+    const [dx, dy, dw, dh] = args;
+    drawingContext.drawImage(img, dx, dy, dw, dh);
+  } else if (args.length === 8) {
+    const [sx, sy, sw, sh, dx, dy, dw, dh] = args;
+    drawingContext.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  } else {
+    throw new Error(
+      `drawImg expects 5 or 9 arguments, but received ${args.length + 1}.`
+    );
+  }
 }
 
 async function setup() {
@@ -61,7 +73,10 @@ async function setup() {
     right: smisRight
   };
 
-  smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap);
+  smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap, {
+    frameCount: 4, // number of frames in each directional sprite sheet
+    frameDelay: 8, // higher = slower animation
+  });
 
   fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
   iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
@@ -114,7 +129,7 @@ function draw() {
         smis.setDungeon(null, dungeonTileSize); // checkCollision already returns false when dungeon is null
         smis.setPos(450, 300);                  // wherever you want them to appear in the overworld
       }
-      
+
     } else {
       overWorld.drawOverWorld();
       // reset smiski spawn params

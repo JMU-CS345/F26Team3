@@ -1,7 +1,7 @@
 class character {
   static #instance = null;
 
-  constructor(startX, startY, width, height, speed, imgMap) {
+  constructor(startX, startY, width, height, speed, imgMap, animConfig = {}) {
     if (character.#instance) {
       return character.#instance;
     }
@@ -14,54 +14,58 @@ class character {
     this.w = width;
     this.h = height;
     this.currentImg = imgMap.front;
+
+    // Sprite sheet animation state
+    this.frameCount = animConfig.frameCount ?? 1;
+    this.frameDelay = animConfig.frameDelay ?? 8;
+    this.idleFrame = animConfig.idleFrame ?? 0;
+    this.frameIndex = this.idleFrame;
+    this.frameTimer = 0;
+    this.isMoving = false;
   }
 
   update() {
     // Create a velocity vector starting at (0,0) every frame
     let vel = createVector(0, 0);
 
-    // Check arrow keys or WASD simultaneously using keyIsDown()
-    // Im not sure the keycodes for wasd are correct
     if (keyIsDown(LEFT_ARROW) || keyIsDown(65)) {
-      // Left Arrow or 'A'
       vel.x -= 1;
     }
     if (keyIsDown(RIGHT_ARROW) || keyIsDown(68)) {
-      // Right Arrow or 'D'
       vel.x += 1;
     }
     if (keyIsDown(UP_ARROW) || keyIsDown(87)) {
-      // Up Arrow or 'W'
       vel.y -= 1;
     }
     if (keyIsDown(DOWN_ARROW) || keyIsDown(83)) {
-      // Down Arrow or 'S'
       vel.y += 1;
     }
 
-    // Normalize vector so diagonal movement isn't faster, then apply speed
-    if (vel.mag() > 0) {
+    this.isMoving = vel.mag() > 0;
+
+    if (this.isMoving) {
       vel.normalize();
 
-      // Change the current image based on the dominant direction of movement
+      // Change the current sprite sheet based on dominant movement direction
       if (abs(vel.y) >= abs(vel.x)) {
-        if (vel.y < 0) {
-          this.currentImg = this.imgMap.back; // Moving Up / 'W'
-        } else {
-          this.currentImg = this.imgMap.front; // Moving Down / 'S'
-        }
+        this.currentImg = vel.y < 0 ? this.imgMap.back : this.imgMap.front;
       } else {
-        if (vel.x < 0) {
-          this.currentImg = this.imgMap.left; // Moving Left / 'A'
-        } else {
-          this.currentImg = this.imgMap.right; // Moving Right / 'D'
-        }
+        this.currentImg = vel.x < 0 ? this.imgMap.left : this.imgMap.right;
       }
 
       vel.mult(this.speed);
-    }
 
-    // Add velocity vector to position vector
+      // Advance animation frame while moving
+      this.frameTimer++;
+      if (this.frameTimer >= this.frameDelay) {
+        this.frameTimer = 0;
+        this.frameIndex = (this.frameIndex + 1) % this.frameCount;
+      }
+    } else {
+      // Reset to idle frame when standing still
+      this.frameIndex = this.idleFrame;
+      this.frameTimer = 0;
+    }
 
     // Test if X is inbounds
     let nextX = this.pos.x + vel.x;
@@ -111,8 +115,19 @@ class character {
     this.w = width;
   }
 
-  drawCharacter() {
-    drawImg(this.currentImg, this.pos.x, this.pos.y, this.w, this.h);
+  drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
+    const img = this.currentImg;
+    if (!img) return;
+
+    // Assumes a horizontal strip of `frameCount` frames across the image width
+    const safeCount = Math.max(1, frameCount);
+    const safeIndex = ((frameIndex % safeCount) + safeCount) % safeCount;
+    const frameW = img.width / safeCount;
+    const frameH = img.height;
+    const sx = safeIndex * frameW;
+    const sy = 0;
+
+    drawImg(img, sx, sy, frameW, frameH, this.pos.x, this.pos.y, this.w, this.h);
   }
 
   // True if any part of the character overlaps the outermost ring of dungeon tiles.
