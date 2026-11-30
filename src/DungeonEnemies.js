@@ -2,6 +2,7 @@ class DungeonEnemies {
   constructor(image, random = Math.random) {
     this.image = image;
     this.random = random;
+    this.spriteSize = 32;
     this.enemies = [];
   }
 
@@ -21,6 +22,13 @@ class DungeonEnemies {
     for (let tileY = 2; tileY < dungeon.height - 2; tileY++) {
       for (let tileX = 2; tileX < dungeon.width - 2; tileX++) {
         if (dungeon.isWall(tileX, tileY)) {
+          continue;
+        }
+        const x =
+          tileX * tileSize - (this.spriteSize - tileSize) / 2;
+        const y =
+          tileY * tileSize - (this.spriteSize - tileSize) / 2;
+        if (!this._hasOpenFootprint(dungeon, tileSize, x, y)) {
           continue;
         }
         if (
@@ -55,12 +63,30 @@ class DungeonEnemies {
         selected.push({
           tileX,
           tileY,
-          x: tileX * tileSize - 6,
-          y: tileY * tileSize - 6,
+          x:
+            tileX * tileSize - (this.spriteSize - tileSize) / 2,
+          y:
+            tileY * tileSize - (this.spriteSize - tileSize) / 2,
         });
       }
     });
     return selected;
+  }
+
+  _hasOpenFootprint(dungeon, tileSize, x, y) {
+    const firstTileX = Math.floor(x / tileSize);
+    const lastTileX = Math.floor((x + this.spriteSize - 1) / tileSize);
+    const firstTileY = Math.floor(y / tileSize);
+    const lastTileY = Math.floor((y + this.spriteSize - 1) / tileSize);
+
+    for (let tileY = firstTileY; tileY <= lastTileY; tileY++) {
+      for (let tileX = firstTileX; tileX <= lastTileX; tileX++) {
+        if (dungeon.isWall(tileX, tileY)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   checkEncounter(player) {
@@ -69,10 +95,10 @@ class DungeonEnemies {
       this.enemies.find(
         (enemy) =>
           !enemy.resolved &&
-          position.x < enemy.x + 32 &&
+          position.x < enemy.x + this.spriteSize &&
           position.x + player.w > enemy.x &&
-          position.y < enemy.y + 32 &&
-          position.y + player.h > enemy.y
+          position.y + player.h > enemy.y &&
+          position.y < enemy.y + this.spriteSize
       ) || null
     );
   }
@@ -86,7 +112,7 @@ class DungeonEnemies {
   draw() {
     this.enemies.forEach((enemy) => {
       if (!enemy.resolved) {
-        drawImg(enemy.image, enemy.x, enemy.y, 32, 32);
+        drawImg(enemy.image, enemy.x, enemy.y, this.spriteSize, this.spriteSize);
       }
     });
   }

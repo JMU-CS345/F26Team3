@@ -64,4 +64,41 @@ describe("Dungeon encounters", function () {
     chests.open(spawned[0]);
     expect(chests.checkEncounter(player)).toBeNull();
   });
+
+  it("keeps the full enemy and chest sprites on floor tiles", function () {
+    const walls = new Set(["6,6", "7,6", "6,7", "18,12"]);
+    const walledDungeon = {
+      width: 50,
+      height: 30,
+      isWall: function (tileX, tileY) {
+        return (
+          tileX < 0 ||
+          tileY < 0 ||
+          tileX >= this.width ||
+          tileY >= this.height ||
+          walls.has(tileX + "," + tileY)
+        );
+      },
+    };
+    const enemies = new DungeonEnemies({ name: "enemy" }, function () {
+      return 0;
+    }).spawn(walledDungeon, 20, safeStart, 4);
+    const chests = new Chests({ name: "chest" }, function () {
+      return 0;
+    }).spawn(walledDungeon, 20, safeStart, 3, enemies);
+
+    expect(enemies.length).toBeGreaterThan(0);
+    expect(chests.length).toBeGreaterThan(0);
+    enemies.concat(chests).forEach(function (encounter) {
+      const firstTileX = Math.floor(encounter.x / 20);
+      const lastTileX = Math.floor((encounter.x + 31) / 20);
+      const firstTileY = Math.floor(encounter.y / 20);
+      const lastTileY = Math.floor((encounter.y + 31) / 20);
+      for (let tileY = firstTileY; tileY <= lastTileY; tileY++) {
+        for (let tileX = firstTileX; tileX <= lastTileX; tileX++) {
+          expect(walledDungeon.isWall(tileX, tileY)).toBeFalse();
+        }
+      }
+    });
+  });
 });

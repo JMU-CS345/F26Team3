@@ -2,6 +2,7 @@ class Chests {
   constructor(image, random = Math.random) {
     this.image = image;
     this.random = random;
+    this.spriteSize = 32;
     this.chests = [];
   }
 
@@ -21,6 +22,13 @@ class Chests {
     for (let tileY = 2; tileY < dungeon.height - 2; tileY++) {
       for (let tileX = 2; tileX < dungeon.width - 2; tileX++) {
         if (dungeon.isWall(tileX, tileY)) {
+          continue;
+        }
+        const x =
+          tileX * tileSize - (this.spriteSize - tileSize) / 2;
+        const y =
+          tileY * tileSize - (this.spriteSize - tileSize) / 2;
+        if (!this._hasOpenFootprint(dungeon, tileSize, x, y)) {
           continue;
         }
         if (
@@ -55,12 +63,30 @@ class Chests {
         selected.push({
           tileX,
           tileY,
-          x: tileX * tileSize - 6,
-          y: tileY * tileSize - 6,
+          x:
+            tileX * tileSize - (this.spriteSize - tileSize) / 2,
+          y:
+            tileY * tileSize - (this.spriteSize - tileSize) / 2,
         });
       }
     });
     return selected;
+  }
+
+  _hasOpenFootprint(dungeon, tileSize, x, y) {
+    const firstTileX = Math.floor(x / tileSize);
+    const lastTileX = Math.floor((x + this.spriteSize - 1) / tileSize);
+    const firstTileY = Math.floor(y / tileSize);
+    const lastTileY = Math.floor((y + this.spriteSize - 1) / tileSize);
+
+    for (let tileY = firstTileY; tileY <= lastTileY; tileY++) {
+      for (let tileX = firstTileX; tileX <= lastTileX; tileX++) {
+        if (dungeon.isWall(tileX, tileY)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   checkEncounter(player) {
@@ -69,9 +95,9 @@ class Chests {
       this.chests.find(
         (chest) =>
           !chest.opened &&
-          position.x < chest.x + 32 &&
+          position.x < chest.x + this.spriteSize &&
           position.x + player.w > chest.x &&
-          position.y < chest.y + 32 &&
+          position.y < chest.y + this.spriteSize &&
           position.y + player.h > chest.y
       ) || null
     );
@@ -86,7 +112,7 @@ class Chests {
   draw() {
     this.chests.forEach((chest) => {
       if (!chest.opened) {
-        drawImg(chest.image, chest.x, chest.y, 32, 32);
+        drawImg(chest.image, chest.x, chest.y, this.spriteSize, this.spriteSize);
       }
     });
   }
