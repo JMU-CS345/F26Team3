@@ -5,6 +5,10 @@ let smis;
 let dungeon;
 let dungeonFloorImage;
 let dungeonWallImage;
+let dungeonImageCache;
+let enemyImage;
+let chestImage;
+let fightScreenImage;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -17,6 +21,9 @@ let titleScreen;
 let mageSelectScreen;
 let smiskiGarden;
 let whichSmiski;
+let dungeonEnemies;
+let chests;
+let encounterScreen;
 // variable for checking if smiski has spawned in the dungeon
 let hasSpawned;
 
@@ -35,6 +42,29 @@ function drawImg(img, x, y, w, h) {
   drawingContext.drawImage(img, x, y, w, h);
 }
 
+function cacheDungeonImage(dungeon) {
+  const cachedCanvas = document.createElement("canvas");
+  cachedCanvas.width = canvasWidth;
+  cachedCanvas.height = canvasHeight;
+  const context = cachedCanvas.getContext("2d");
+
+  drawDungeon(
+    dungeon,
+    (tile, x, y, size) => {
+      context.drawImage(
+        tile === 1 ? dungeonWallImage : dungeonFloorImage,
+        x,
+        y,
+        size,
+        size
+      );
+    },
+    dungeonTileSize
+  );
+
+  return cachedCanvas;
+}
+
 async function setup() {
   createCanvas(canvasWidth, canvasHeight);
 
@@ -49,6 +79,8 @@ async function setup() {
   dungeon.corridorWidth = dungeonCorridorWidth;
   dungeon.exitCount = dungeonExitCount;
   dungeon.generate();
+  dungeonImageCache = cacheDungeonImage(dungeon);
+  const safeStart = dungeon.getSafeStartPosition();
   smisFront = await loadImg('./src/assets/sprites/SmiskiFront.png');
   smisBack = await loadImg('./src/assets/sprites/SmiskiBack.png');
   smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
@@ -68,6 +100,19 @@ async function setup() {
   mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
 
   smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
+  enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
+  chestImage = await loadImg('./src/assets/placeholders/chest.svg');
+  fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+
+  dungeonEnemies = new DungeonEnemies(enemyImage);
+  const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
+  chests = new Chests(chestImage);
+  chests.spawn(dungeon, dungeonTileSize, safeStart, 3, enemySpawns);
+  encounterScreen = new EncounterScreen(
+    fightScreenImage,
+    canvasWidth,
+    canvasHeight
+  );
 
   playerHealth = new HealthBar(100, 50, 50, 200, 20);
   overWorld = new OverWorld(backgroundImage);
@@ -93,40 +138,73 @@ function draw() {
     whichSmiski.drawWhichSmiski();
   } else {
     cursor(ARROW);
-    background(0);
 
     if (showDungeon && dungeon && dungeonFloorImage && dungeonWallImage) {
       // updates smiski upon entering the dungeon
       if (!hasSpawned) {
-        safeStart = dungeon.getSafeStartPosition();
-        smis.setPos(safeStart.x * dungeonTileSize, safeStart.y * dungeonTileSize);
+        const start = dungeon.getSafeStartPosition();
+        smis.setPos(start.x * dungeonTileSize, start.y * dungeonTileSize);
         smis.setDungeon(dungeon, dungeonTileSize);
         hasSpawned = true;
       }
       // draws dungeon
-      drawDungeon(dungeon, (tile, x, y, size) => {
-        drawImg(tile === 1 ? dungeonWallImage : dungeonFloorImage, x, y, size, size);
-      }, dungeonTileSize);
+      drawImg(dungeonImageCache, 0, 0, canvasWidth, canvasHeight);
 
-      // Leaving through the exit
-      if (smis.isTouchingDungeonEdge()) {
+      if (!encounterScreen.isOpen) {
+        smis.update();
+        const enemy = dungeonEnemies.checkEncounter(smis);
+        if (enemy) {
+          encounterScreen.open("enemy", enemy);
+        } else {
+          const chest = chests.checkEncounter(smis);
+          if (chest) {
+            encounterScreen.open("chest", chest);
+          }
+        }
+      }
+
+      if (!encounterScreen.isOpen && smis.isTouchingDungeonEdge()) {
         showDungeon = false;
         smis.setDungeon(null, dungeonTileSize); // checkCollision already returns false when dungeon is null
         smis.setPos(450, 300);                  // wherever you want them to appear in the overworld
       }
-      
+
+      if (!encounterScreen.isOpen) {
+        dungeonEnemies.draw();
+        chests.draw();
+      }
     } else {
       overWorld.drawOverWorld();
       // reset smiski spawn params
       hasSpawned = false;
+      smis.update();
     }
 
-    playerHealth.draw();
-    smis.update();
-    smis.drawCharacter();
+    if (encounterScreen.isOpen) {
+      encounterScreen.draw();
+    } else {
+      playerHealth.draw();
+      smis.drawCharacter();
+    }
   }
 }
 
 function mousePressed() {
   if (titleScreen) titleScreen.mousePressed();
+}
+
+function keyPressed() {
+  if (
+    encounterScreen &&
+    encounterScreen.isOpen &&
+    (key === "e" || key === "E")
+  ) {
+    const encounterKind = encounterScreen.kind;
+    const encounter = encounterScreen.close();
+    if (encounterKind === "enemy") {
+      dungeonEnemies.resolve(encounter);
+    } else {
+      chests.open(encounter);
+    }
+  }
 }
