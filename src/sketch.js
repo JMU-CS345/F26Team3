@@ -184,10 +184,13 @@ function draw() {
         smis.setPos(450, 300);                  // wherever you want them to appear in the overworld
       }
 
+<<<<<<< HEAD
       if (!encounterScreen.isOpen) {
         dungeonEnemies.draw();
         chests.draw();
       }
+=======
+>>>>>>> 4ba9743 (character animation added, need actual sprite sheets to adjust values')
     } else {
       overWorld.drawOverWorld();
       // reset smiski spawn params
