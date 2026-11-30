@@ -15,13 +15,26 @@ class character {
     this.h = height;
     this.currentImg = imgMap.front;
 
-    // Sprite sheet animation state
-    this.frameCount = animConfig.frameCount ?? 1;
+    // Sprite sheet animation state (0-indexed frames: 0 = idle, 1 & 2 = walk)
+    this.frameCount = animConfig.frameCount ?? 3;
     this.frameDelay = animConfig.frameDelay ?? 8;
     this.idleFrame = animConfig.idleFrame ?? 0;
+    this.walkFrames = animConfig.walkFrames ?? this.#defaultWalkFrames(this.frameCount, this.idleFrame);
+
+    this.walkStep = 0;
     this.frameIndex = this.idleFrame;
     this.frameTimer = 0;
     this.isMoving = false;
+  }
+
+  #defaultWalkFrames(frameCount, idleFrame) {
+    const frames = [];
+    for (let i = 0; i < frameCount; i++) {
+      if (i !== idleFrame) {
+        frames.push(i);
+      }
+    }
+    return frames.length > 0 ? frames : [idleFrame];
   }
 
   update() {
@@ -55,15 +68,23 @@ class character {
 
       vel.mult(this.speed);
 
-      // Advance animation frame while moving
-      this.frameTimer++;
-      if (this.frameTimer >= this.frameDelay) {
+      // Immediately enter the walk cycle on the first step if coming from idle
+      if (this.frameIndex === this.idleFrame) {
+        this.walkStep = 0;
+        this.frameIndex = this.walkFrames[this.walkStep];
         this.frameTimer = 0;
-        this.frameIndex = (this.frameIndex + 1) % this.frameCount;
+      } else {
+        this.frameTimer++;
+        if (this.frameTimer >= this.frameDelay) {
+          this.frameTimer = 0;
+          this.walkStep = (this.walkStep + 1) % this.walkFrames.length;
+          this.frameIndex = this.walkFrames[this.walkStep];
+        }
       }
     } else {
-      // Reset to idle frame when standing still
+      // Reset to idle frame (index 0) when standing still
       this.frameIndex = this.idleFrame;
+      this.walkStep = 0;
       this.frameTimer = 0;
     }
 
@@ -83,6 +104,10 @@ class character {
   setDungeon(dungeon, tileSize) {
     this.dungeon = dungeon;
     this.tileSize = tileSize;
+  }
+
+  setSpriteSheet(imgMap) {
+    this.imgMap = imgMap;
   }
 
   checkCollision(px, py) {
