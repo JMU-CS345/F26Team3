@@ -54,6 +54,8 @@ async function setup() {
   smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
   smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
 
+  caveImage = await loadImg('./src/assets/environment/Cave.png');
+
   SmisMap = {
     front: smisFront,
     back: smisBack,
@@ -70,7 +72,7 @@ async function setup() {
   smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
 
   playerHealth = new HealthBar(100, 50, 50, 200, 20);
-  overWorld = new OverWorld(backgroundImage);
+  overWorld = new OverWorld(backgroundImage, caveImage);
   titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
   mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
   whichSmiski = new WhichSmiski();
@@ -112,7 +114,7 @@ function draw() {
       if (smis.isTouchingDungeonEdge()) {
         showDungeon = false;
         smis.setDungeon(null, dungeonTileSize); // checkCollision already returns false when dungeon is null
-        smis.setPos(450, 300);                  // wherever you want them to appear in the overworld
+        smis.setPos(750, 300);                  // wherever you want them to appear in the overworld
       }
       
     } else {
