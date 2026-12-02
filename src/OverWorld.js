@@ -1,6 +1,8 @@
 class OverWorld {
-  constructor(img) {
+  constructor(img, cave, shop) {
     this.img = img;
+    this.cave = cave;
+    this.shop = shop;
   }
 
   drawOverWorld() {
@@ -23,6 +25,9 @@ class OverWorld {
     textFont('Georgia');
     textAlign(CENTER, CENTER);
     text("Welcome to the Over World!", 500, 40);
+
+    drawImg(this.cave, 675, 210, 175, 175);
+    drawImg(this.shop, 400, 100, 200, 200);
     pop();
   }
 }
