@@ -28,6 +28,27 @@ class OverWorld {
 
     drawImg(this.cave, 675, 210, 175, 175);
     drawImg(this.shop, 400, 100, 200, 200);
+
+    drawImg(this.cave, 200, 350, 175, 175);
+
+    // Path drawing 
     pop();
   }
+
+  // if smiski is  in the right place, return true.
+  inCave(smiski) {
+    if (smiski.getPos().x > 250 && smiski.getPos().x < 325 && smiski.getPos().y < 450 && smiski.getPos().y > 400) {
+      return true;
+    }
+    return false;
+  }
+
+  shopping(smiski) {
+    const pos = smiski.getPos();
+    const cx = pos.x + characterSize / 2;  // center of the sprite
+    const cy = pos.y + characterSize / 2;
+
+    // door area in canvas coordinates
+    return cx > 465 && cx < 510 && cy > 250 && cy < 310;
+}
 }
