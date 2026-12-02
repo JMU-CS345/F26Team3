@@ -95,6 +95,10 @@ async function setup() {
   const safeStart = dungeon.getSafeStartPosition();
 
   // Load sprite sheet
+  fireSmiSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
+  frostSmiSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
+  MindSmiSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
+  GreenSmiSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
   greySmiSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
   smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmiSheet, {
     frameDelay: 8, // higher = slower animation
@@ -129,8 +133,7 @@ async function setup() {
 function draw() {
   if (!titleScreen) return; // setup() is async, so wait for it to finish
 
-  // Title screen
-  if (titleScreen.title) {
+  if (titleScreen.title) { // Title Screen
     titleScreen.drawTitleScreen();
   } else if (mageSelectScreen.gardenBoolean) { // Garden
     // reset smiski spawn params
@@ -138,14 +141,13 @@ function draw() {
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
     smis.drawCharacter();
-  }
-  else if (whichSmiski.selectedSmiski) { // Smiski selection
+  } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
   } else {
     cursor(ARROW);
 
-    if (showDungeon && dungeon && dungeonFloorImage && dungeonWallImage) {
+    if (showDungeon && dungeon && dungeonFloorImage && dungeonWallImage) { // Dungeon
       // updates smiski upon entering the dungeon
       if (!hasSpawned) {
         const start = dungeon.getSafeStartPosition();
