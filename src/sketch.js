@@ -1,7 +1,9 @@
 let backgroundImage;
 let overWorld;
+let popMart;
 let playerHealth;
 let smis;
+let inShop = false;
 let dungeon;
 let dungeonFloorImage;
 let dungeonWallImage;
@@ -77,6 +79,7 @@ async function setup() {
   titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
   mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
   whichSmiski = new WhichSmiski();
+  popMart = new shop();
 }
 
 function draw() {
@@ -119,10 +122,21 @@ function draw() {
       }
       
     } else {
-      overWorld.drawOverWorld();
-      // reset smiski spawn params
-      hasSpawned = false;
+  if (inShop) {
+    popMart.drawShop();
+  } else {
+    overWorld.drawOverWorld();
+    hasSpawned = false;
+    if (overWorld.inCave(smis)) {
+      dungeon.generate();
+      showDungeon = true;
     }
+    if (overWorld.shopping(smis)) {
+      inShop = true;
+      smis.setPos(475, 500);   // where he appears inside the shop
+    }
+  }
+}
 
     playerHealth.draw();
     smis.update();
@@ -132,4 +146,18 @@ function draw() {
 
 function mousePressed() {
   if (titleScreen) titleScreen.mousePressed();
+}
+
+function leaveShop() {
+  inShop = false;
+  smis.setPos(465, 330);  // just below the door, so it doesn't instantly re-trigger
+}
+
+function mousePressed() {
+  if (titleScreen) titleScreen.mousePressed();
+  if (inShop && popMart.isOverExit(mouseX, mouseY)) leaveShop();
+}
+
+function keyPressed() {
+  if (inShop && keyCode === ESCAPE) leaveShop();
 }
