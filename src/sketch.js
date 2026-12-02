@@ -2,6 +2,9 @@ let backgroundImage;
 let overWorld;
 let playerHealth;
 let smis;
+let popMart;
+let inShop = false; // SHOP
+let ready = false;  // set true at the end of setup()
 let dungeon;
 let dungeonFloorImage;
 let dungeonWallImage;
@@ -77,22 +80,12 @@ function cacheDungeonImage(dungeon) {
   return cachedCanvas;
 }
 
-async function setup() {
-  createCanvas(canvasWidth, canvasHeight);
-
-  backgroundImage = await loadImg('./src/assets/environment/GrassyPlain.png');
-  dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-floor.svg');
-  dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-wall.svg');
-
-  dungeon = new RandomDungeon(
-    canvasWidth / dungeonTileSize,
-    canvasHeight / dungeonTileSize
-  );
-  dungeon.corridorWidth = dungeonCorridorWidth;
-  dungeon.exitCount = dungeonExitCount;
+// CAVE: rebuilds the whole dungeon when the player walks into the cave
+function enterCave() {
   dungeon.generate();
   dungeonImageCache = cacheDungeonImage(dungeon);
   const safeStart = dungeon.getSafeStartPosition();
+<<<<<<< HEAD
 
   // Load sprite sheet
   fireSmiSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
@@ -114,24 +107,81 @@ async function setup() {
   fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
 
   dungeonEnemies = new DungeonEnemies(enemyImage);
+=======
+>>>>>>> origin
   const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
-  chests = new Chests(chestImage);
   chests.spawn(dungeon, dungeonTileSize, safeStart, 3, enemySpawns);
-  encounterScreen = new EncounterScreen(
-    fightScreenImage,
-    canvasWidth,
-    canvasHeight
-  );
+  showDungeon = true; // dungeon branch repositions him because hasSpawned is false
+}
 
-  playerHealth = new HealthBar(100, 50, 50, 200, 20);
-  overWorld = new OverWorld(backgroundImage);
-  titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
-  mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
-  whichSmiski = new WhichSmiski();
+async function setup() {
+  try {
+    createCanvas(canvasWidth, canvasHeight);
+
+    backgroundImage = await loadImg('./src/assets/environment/GrassyPlain.png');
+    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-floor.svg');
+    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-wall.svg');
+
+    dungeon = new RandomDungeon(
+      canvasWidth / dungeonTileSize,
+      canvasHeight / dungeonTileSize
+    );
+    dungeon.corridorWidth = dungeonCorridorWidth;
+    dungeon.exitCount = dungeonExitCount;
+    dungeon.generate();
+    dungeonImageCache = cacheDungeonImage(dungeon);
+    const safeStart = dungeon.getSafeStartPosition();
+    smisFront = await loadImg('./src/assets/sprites/SmiskiFront.png');
+    smisBack = await loadImg('./src/assets/sprites/SmiskiBack.png');
+    smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
+    smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
+
+    caveImage = await loadImg('./src/assets/environment/Cave.png');
+    shopImage = await loadImg('./src/assets/environment/Shop.png');
+
+    SmisMap = {
+      front: smisFront,
+      back: smisBack,
+      left: smisLeft,
+      right: smisRight
+    };
+
+    smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap);
+
+    fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
+    iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
+    mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
+
+    smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
+    enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
+    chestImage = await loadImg('./src/assets/placeholders/chest.svg');
+    fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+
+    dungeonEnemies = new DungeonEnemies(enemyImage);
+    const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
+    chests = new Chests(chestImage);
+    chests.spawn(dungeon, dungeonTileSize, safeStart, 3, enemySpawns);
+    encounterScreen = new EncounterScreen(
+      fightScreenImage,
+      canvasWidth,
+      canvasHeight
+    );
+
+    playerHealth = new HealthBar(100, 50, 50, 200, 20);
+    overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
+    titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
+    mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
+    whichSmiski = new WhichSmiski();
+    popMart = new Shop(); // SHOP: class in shop.js must be named Shop
+
+    ready = true;
+  } catch (e) {
+    console.error('setup failed:', e);
+  }
 }
 
 function draw() {
-  if (!titleScreen) return; // setup() is async, so wait for it to finish
+  if (!ready) return; // setup() is async, so wait for it to finish
 
   if (titleScreen.title) { // Title Screen
     titleScreen.drawTitleScreen();
@@ -174,7 +224,7 @@ function draw() {
       if (!encounterScreen.isOpen && smis.isTouchingDungeonEdge()) {
         showDungeon = false;
         smis.setDungeon(null, dungeonTileSize); // checkCollision already returns false when dungeon is null
-        smis.setPos(450, 300);                  // wherever you want them to appear in the overworld
+        smis.setPos(750, 300);                  // wherever you want them to appear in the overworld
       }
 
       if (!encounterScreen.isOpen) {
@@ -182,26 +232,52 @@ function draw() {
         chests.draw();
       }
     } else {
-      overWorld.drawOverWorld();
-      // reset smiski spawn params
-      hasSpawned = false;
-      smis.update();
+      // SHOP: the shop is its own scene, so the overworld and movement are skipped
+      if (inShop) {
+        popMart.drawShop();
+      } else {
+        overWorld.drawOverWorld();
+        // reset smiski spawn params
+        hasSpawned = false;
+        smis.update();
+        // CAVE and SHOP triggers
+        if (overWorld.inCave(smis)) {
+          enterCave();
+        } else if (overWorld.shopping(smis)) {
+          inShop = true;
+        }
+      }
     }
 
     if (encounterScreen.isOpen) {
       encounterScreen.draw();
     } else {
       playerHealth.draw();
-      smis.drawCharacter();
+      if (!inShop) {          // SHOP: hide the smiski inside the shop
+        smis.drawCharacter();
+      }
     }
   }
 }
 
+// SHOP
+function leaveShop() {
+  inShop = false;
+  smis.setPos(465, 330); // just below the door, so it doesn't instantly re-trigger
+}
+
 function mousePressed() {
   if (titleScreen) titleScreen.mousePressed();
+  if (inShop && popMart.isOverExit(mouseX, mouseY)) leaveShop(); // SHOP
 }
 
 function keyPressed() {
+  // SHOP
+  if (inShop && keyCode === ESCAPE) {
+    leaveShop();
+    return;
+  }
+
   if (
     encounterScreen &&
     encounterScreen.isOpen &&
