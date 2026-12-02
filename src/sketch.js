@@ -85,30 +85,6 @@ function enterCave() {
   dungeon.generate();
   dungeonImageCache = cacheDungeonImage(dungeon);
   const safeStart = dungeon.getSafeStartPosition();
-<<<<<<< HEAD
-
-  // Load sprite sheet
-  fireSmiSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
-  frostSmiSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
-  MindSmiSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
-  GreenSmiSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
-  greySmiSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
-  smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmiSheet, {
-    frameDelay: 8, // higher = slower animation
-  });
-
-  fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
-  iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
-  mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
-
-  smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
-  enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
-  chestImage = await loadImg('./src/assets/placeholders/chest.svg');
-  fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
-
-  dungeonEnemies = new DungeonEnemies(enemyImage);
-=======
->>>>>>> origin
   const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
   chests.spawn(dungeon, dungeonTileSize, safeStart, 3, enemySpawns);
   showDungeon = true; // dungeon branch repositions him because hasSpawned is false
@@ -131,22 +107,16 @@ async function setup() {
     dungeon.generate();
     dungeonImageCache = cacheDungeonImage(dungeon);
     const safeStart = dungeon.getSafeStartPosition();
-    smisFront = await loadImg('./src/assets/sprites/SmiskiFront.png');
-    smisBack = await loadImg('./src/assets/sprites/SmiskiBack.png');
-    smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
-    smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
 
     caveImage = await loadImg('./src/assets/environment/Cave.png');
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
-    SmisMap = {
-      front: smisFront,
-      back: smisBack,
-      left: smisLeft,
-      right: smisRight
-    };
-
-    smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap);
+    greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
+    GreenSmisSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
+    FireSmisSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
+    FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
+    MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
+    smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmisSheet);
 
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
