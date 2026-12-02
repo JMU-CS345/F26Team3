@@ -104,7 +104,7 @@ async function setup() {
 
   smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
   enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
-  chestImage = await loadImg('./src/assets/placeholders/chest.svg');
+  chestImage = await loadImg('./src/assets/sprites/Chest.png');
   fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
 
   dungeonEnemies = new DungeonEnemies(enemyImage);
