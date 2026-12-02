@@ -1,7 +1,8 @@
 class OverWorld {
-  constructor(img, cave) {
+  constructor(img, cave, shop) {
     this.img = img;
     this.cave = cave;
+    this.shop = shop;
   }
 
   drawOverWorld() {
@@ -26,6 +27,7 @@ class OverWorld {
     text("Welcome to the Over World!", 500, 40);
 
     drawImg(this.cave, 675, 210, 175, 175);
+    drawImg(this.shop, 400, 100, 200, 200);
     pop();
   }
 }

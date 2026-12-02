@@ -55,6 +55,7 @@ async function setup() {
   smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
 
   caveImage = await loadImg('./src/assets/environment/Cave.png');
+  shopImage = await loadImg('./src/assets/environment/Shop.png');
 
   SmisMap = {
     front: smisFront,
@@ -72,7 +73,7 @@ async function setup() {
   smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
 
   playerHealth = new HealthBar(100, 50, 50, 200, 20);
-  overWorld = new OverWorld(backgroundImage, caveImage);
+  overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
   titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
   mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
   whichSmiski = new WhichSmiski();
