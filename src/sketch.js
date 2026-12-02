@@ -77,29 +77,6 @@ function cacheDungeonImage(dungeon) {
   return cachedCanvas;
 }
 
-function cacheDungeonImage(dungeon) {
-  const cachedCanvas = document.createElement("canvas");
-  cachedCanvas.width = canvasWidth;
-  cachedCanvas.height = canvasHeight;
-  const context = cachedCanvas.getContext("2d");
-
-  drawDungeon(
-    dungeon,
-    (tile, x, y, size) => {
-      context.drawImage(
-        tile === 1 ? dungeonWallImage : dungeonFloorImage,
-        x,
-        y,
-        size,
-        size
-      );
-    },
-    dungeonTileSize
-  );
-
-  return cachedCanvas;
-}
-
 async function setup() {
   createCanvas(canvasWidth, canvasHeight);
 
@@ -116,19 +93,10 @@ async function setup() {
   dungeon.generate();
   dungeonImageCache = cacheDungeonImage(dungeon);
   const safeStart = dungeon.getSafeStartPosition();
-  smisFront = await loadImg('./src/assets/sprites/SmiskiFront.png');
-  smisBack = await loadImg('./src/assets/sprites/SmiskiBack.png');
-  smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
-  smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
 
-  SmisMap = {
-    front: smisFront,
-    back: smisBack,
-    left: smisLeft,
-    right: smisRight
-  };
-
-  smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap, {
+  // Load sprite sheet
+  greySmiSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
+  smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmiSheet, {
     frameDelay: 8, // higher = slower animation
   });
 
@@ -161,16 +129,17 @@ async function setup() {
 function draw() {
   if (!titleScreen) return; // setup() is async, so wait for it to finish
 
+  // Title screen
   if (titleScreen.title) {
     titleScreen.drawTitleScreen();
-  } else if (mageSelectScreen.gardenBoolean) {
+  } else if (mageSelectScreen.gardenBoolean) { // Garden
     // reset smiski spawn params
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
     smis.drawCharacter();
   }
-  else if (whichSmiski.selectedSmiski) {
+  else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
   } else {
