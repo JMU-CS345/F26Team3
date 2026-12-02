@@ -77,6 +77,29 @@ function cacheDungeonImage(dungeon) {
   return cachedCanvas;
 }
 
+function cacheDungeonImage(dungeon) {
+  const cachedCanvas = document.createElement("canvas");
+  cachedCanvas.width = canvasWidth;
+  cachedCanvas.height = canvasHeight;
+  const context = cachedCanvas.getContext("2d");
+
+  drawDungeon(
+    dungeon,
+    (tile, x, y, size) => {
+      context.drawImage(
+        tile === 1 ? dungeonWallImage : dungeonFloorImage,
+        x,
+        y,
+        size,
+        size
+      );
+    },
+    dungeonTileSize
+  );
+
+  return cachedCanvas;
+}
+
 async function setup() {
   createCanvas(canvasWidth, canvasHeight);
 
