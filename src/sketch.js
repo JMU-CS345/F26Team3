@@ -111,6 +111,11 @@ async function setup() {
     caveImage = await loadImg('./src/assets/environment/Cave.png');
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
+  smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
+  enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
+  chestImage = await loadImg('./src/assets/sprites/Chest.png');
+  fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+    
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
     GreenSmisSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
@@ -124,11 +129,6 @@ async function setup() {
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
     mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
-
-    smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
-    enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
-    chestImage = await loadImg('./src/assets/placeholders/chest.svg');
-    fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
     const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
