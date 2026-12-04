@@ -28,7 +28,7 @@
 
 **The goal we set:** Our player can explore a lively over world and go into new dungeons with a fully animated and colored smiski.
 
-**Did we meet it?** *(Yes / Partly / No, and one sentence explaining why)* Yes because Smiski is able to go through many different parts of the overworld, including the caves and shops. The smiski is properly colored and he also is fully animated when he moves around. 
+**Did we meet it?** *(Yes / Partly / No, and one sentence explaining why)* Yes because Smiski is able to go through many different parts of the over world, including the caves and shops. The smiski is properly colored and he also is fully animated when he moves around. 
 
 _
 
