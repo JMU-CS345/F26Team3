@@ -22,8 +22,8 @@
 
 | Action item | Owner | Done? | Did it help? |
 |-------------|-------|-------|--------------|
-|             |       |       |              |
-|             |       |       |              |
+|      Implement a walk animation       |   Nic and Sam    |  Yes     |        Yes      |
+|   Create caves and buildings for the over world          |  Anna     |  Yes     |       Yes       |
 
 ---
 
@@ -31,13 +31,13 @@
 
 *Use these to ground the discussion in evidence.*
 
-**Points committed / completed:** _ / _
+**Points committed / completed:** 17 / 17
 
-**PRs merged:** _
+**PRs merged:** 9
 
-**CI runs failed / total:** _ / _ *(In your repo's **Actions** tab, count the runs from this sprint's dates. Use the **Status** filter to find the failed ones.)*
+**CI runs failed / total:** 1 / 17 *(In your repo's **Actions** tab, count the runs from this sprint's dates. Use the **Status** filter to find the failed ones.)*
 
-**Stories carried over:** _
+**Stories carried over:** N/A
 
 ---
 
@@ -49,19 +49,21 @@
 
 ### What went well
 
--
--
--
+- Nic: The sprite sheets were very easy to work with and went into the game very easily
+- Brandon: Implementing the randomly spawning part for the chests went out well, not spawning in the walls
+- Sam: The sprite sheet was faster to make than I expected
+- Anna: The cave spawning into the dungeon was easy to do and the shop was fun to draw
 
 ### What did not go well
 
--
--
--
+- Nic: Smiski is a bit wide because he is being drawn in a square, but he is a rectangle shape
+- Brandon: I kept having to fix conflicts because people wouldn't merge my PR's before working on main
+- Sam: Smiski is a little more pixelated than I would have liked
+- Anna: I made a branch based off of a non-main branch and had to do a lot of merge conflicts
 
 ### What puzzled us or what we want to try
 
--
+- We want to try to fix the smiski dimensions 
 -
 
 ---
@@ -70,15 +72,15 @@
 
 *Pick the most important problem from above and ask "why?" until you reach something the team can change.*
 
-**Problem:** _
+**Problem:** Smiski is too wide
 
-**Why?** _
+**Why?** Because he is being drawn in a square
 
-**Why?** _
+**Why?** Because thats how Nic made the hit box
 
-**Why?** _
+**Why?** Because he didn't take the time to figure out the width of smiski
 
-**Root cause:** _
+**Root cause:** Smiski is a rectangle and the hitbox is a square
 
 ---
 
@@ -88,9 +90,9 @@
 
 | Action item | Owner | How we will know it worked |
 |-------------|-------|----------------------------|
-|             |       |                            |
-|             |       |                            |
-|             |       |                            |
+|   Implementing the shop so there are items          |   Anna    |      There will be items in the shop                       |
+|  Fix smiski's proportions           |   Nic    |       Smiski will be less fat                      |
+|     Make the dungeon less ugly        |   Sam    |      The duneon will not be orange and blue                       |
 
 ---
 
@@ -98,20 +100,20 @@
 
 *Did this retrospective show that a rule in CONSTITUTION.md isn't working? If so, propose the change here and make it through a pull request. If not, explain why no change is needed. (Sprint 4: write "n/a")*
 
-**Proposed change:** *(or "none")*
+**Proposed change:** none
 
-**Pull request:** *(link, or "none")*
+**Pull request:** none
 
-**If no change is needed, why not?** *(Explain why the current rules are working, citing something from this sprint.)*
+**If no change is needed, why not?** Our team is working very well together at this point, we have found a nice rhythm 
 
 ---
 
 ## 8. Checklist
 
-- [ ] Every member contributed observations
-- [ ] Last sprint's action items reviewed
-- [ ] A root cause identified
-- [ ] Action items have owners and success measures (Sprint 4: n/a)
-- [ ] Action items added to the board or next planning report (Sprint 4: n/a)
-- [ ] Constitution change proposed through a pull request, or the reason none is needed explained (Sprint 4: n/a)
-- [ ] Report committed to `scrum/retrospective/` via pull request by 11:59 p.m. on the day of the retrospective
+- [X] Every member contributed observations
+- [X] Last sprint's action items reviewed
+- [X] A root cause identified
+- [X] Action items have owners and success measures (Sprint 4: n/a)
+- [X] Action items added to the board or next planning report (Sprint 4: n/a)
+- [X] Constitution change proposed through a pull request, or the reason none is needed explained (Sprint 4: n/a)
+- [X] Report committed to `scrum/retrospective/` via pull request by 11:59 p.m. on the day of the retrospective
