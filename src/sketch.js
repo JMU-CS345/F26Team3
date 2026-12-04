@@ -16,7 +16,7 @@ let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
 const dungeonTileSize = 20;
-const characterSize = 20;
+const characterSize = 30;
 const smisSpeed = 4;
 const dungeonCorridorWidth = Math.ceil(characterSize / dungeonTileSize) + 1;
 const dungeonExitCount = 1;
@@ -111,13 +111,16 @@ async function setup() {
     caveImage = await loadImg('./src/assets/environment/Cave.png');
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
+    // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
     GreenSmisSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
     FireSmisSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
     FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
     MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
+    flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
     smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmisSheet);
 
+    // FLOWERS
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
     mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
@@ -164,6 +167,7 @@ function draw() {
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
+    smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
   } else {
     cursor(ARROW);
 
