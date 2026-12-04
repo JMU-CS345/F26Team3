@@ -16,9 +16,9 @@ let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
 const dungeonTileSize = 20;
-const characterSize = 50;
+const characterSize = 30;
 const smisSpeed = 4;
-const dungeonCorridorWidth = Math.ceil(characterSize / dungeonTileSize);
+const dungeonCorridorWidth = Math.ceil(characterSize / dungeonTileSize) + 1;
 const dungeonExitCount = 1;
 let titleScreen;
 let mageSelectScreen;
@@ -41,8 +41,20 @@ function loadImg(path) {
 }
 
 // Draws a native image onto the p5 canvas (respects push/pop and transforms)
-function drawImg(img, x, y, w, h) {
-  drawingContext.drawImage(img, x, y, w, h);
+function drawImg(img, ...args) {
+  if (!img) return;
+
+  if (args.length === 4) {
+    const [dx, dy, dw, dh] = args;
+    drawingContext.drawImage(img, dx, dy, dw, dh);
+  } else if (args.length === 8) {
+    const [sx, sy, sw, sh, dx, dy, dw, dh] = args;
+    drawingContext.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  } else {
+    throw new Error(
+      `drawImg expects 5 or 9 arguments, but received ${args.length + 1}.`
+    );
+  }
 }
 
 function cacheDungeonImage(dungeon) {
@@ -95,23 +107,20 @@ async function setup() {
     dungeon.generate();
     dungeonImageCache = cacheDungeonImage(dungeon);
     const safeStart = dungeon.getSafeStartPosition();
-    smisFront = await loadImg('./src/assets/sprites/SmiskiFront.png');
-    smisBack = await loadImg('./src/assets/sprites/SmiskiBack.png');
-    smisLeft = await loadImg('./src/assets/sprites/SmiskiLeft.png');
-    smisRight = await loadImg('./src/assets/sprites/SmiskiRight.png');
 
     caveImage = await loadImg('./src/assets/environment/Cave.png');
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
-    SmisMap = {
-      front: smisFront,
-      back: smisBack,
-      left: smisLeft,
-      right: smisRight
-    };
+    // SMISKI SPRITES
+    greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
+    GreenSmisSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
+    FireSmisSheet = await loadImg('./src/assets/sprites/Fire-Smiski-Walk.png');
+    FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
+    MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
+    flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
+    smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmisSheet);
 
-    smis = new character(450, 550, characterSize, characterSize, smisSpeed, SmisMap);
-
+    // FLOWERS
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
     mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
@@ -147,22 +156,22 @@ async function setup() {
 function draw() {
   if (!ready) return; // setup() is async, so wait for it to finish
 
-  if (titleScreen.title) {
+  if (titleScreen.title) { // Title Screen
     titleScreen.drawTitleScreen();
-  } else if (mageSelectScreen.gardenBoolean) {
+  } else if (mageSelectScreen.gardenBoolean) { // Garden
     // reset smiski spawn params
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
     smis.drawCharacter();
-  }
-  else if (whichSmiski.selectedSmiski) {
+  } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
+    smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
   } else {
     cursor(ARROW);
 
-    if (showDungeon && dungeon && dungeonFloorImage && dungeonWallImage) {
+    if (showDungeon && dungeon && dungeonFloorImage && dungeonWallImage) { // Dungeon
       // updates smiski upon entering the dungeon
       if (!hasSpawned) {
         const start = dungeon.getSafeStartPosition();
