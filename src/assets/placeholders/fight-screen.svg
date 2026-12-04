@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#29233e"/>
+      <stop offset="1" stop-color="#704558"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#background)"/>
+  <path d="M0 460 180 350l160 110 210-180 170 180 150-120 130 120v140H0z" fill="#382c48"/>
+  <path d="M0 510h1000v90H0z" fill="#201e34"/>
+  <text x="500" y="560" text-anchor="middle" fill="#ead7ad" font-family="sans-serif" font-size="22" letter-spacing="5">ENCOUNTER SCREEN PLACEHOLDER</text>
+</svg>

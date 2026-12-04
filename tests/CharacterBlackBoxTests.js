@@ -2,7 +2,7 @@
 //
 // These are written from the behavior a player expects, not from how character.js
 // is implemented. They only use the public surface:
-//   new character(x, y, width, height, speed, imgMap)
+//   new character(x, y, width, height, speed, imgMap, animConfig?)
 //   update()                       - advance one frame using the keys currently held
 //   setDungeon(dungeon, tileSize)  - dungeon.isWall(tileX, tileY) says where walls are
 //   drawCharacter()                - draws the sprite for the way it is facing
@@ -93,7 +93,15 @@ describe("character (black box)", function () {
     globalThis.UP_ARROW = 38;
     globalThis.RIGHT_ARROW = 39;
     globalThis.DOWN_ARROW = 40;
-    const record = function (img, x, y, w, h) { draws.push({ img: img, x: x, y: y, w: w, h: h }); };
+    const record = function (img, ...args) {
+      if (args.length === 8) {
+        const [, , , , dx, dy, dw, dh] = args;
+        draws.push({ img: img, x: dx, y: dy, w: dw, h: dh });
+      } else {
+        const [x, y, w, h] = args;
+        draws.push({ img: img, x: x, y: y, w: w, h: h });
+      }
+    };
     globalThis.drawImg = record;
     globalThis.image = record;
   });
@@ -613,6 +621,85 @@ describe("character (black box)", function () {
 
         expect(violation).toBeNull();
       });
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Sprite sheet, animation, and helpers
+  // ---------------------------------------------------------------------------
+
+  describe("sprite sheet, animation, and helpers", function () {
+    it("advances walk frames after frameDelay and resets to idle when stopped", function () {
+      const CharacterClass = freshCharacterClass();
+      const c = new CharacterClass(100, 100, W, H, SPEED, imgMap, {
+        frameCount: 3,
+        frameDelay: 2,
+        idleFrame: 0,
+        walkFrames: [1, 2],
+      });
+
+      expect(c.frameIndex).toBe(0);
+
+      press(39);
+      c.update(); // immediately enters first walk frame
+      expect(c.frameIndex).toBe(1);
+
+      c.update(); // frameTimer = 1 < 2
+      expect(c.frameIndex).toBe(1);
+
+      c.update(); // frameTimer = 2 -> cycles to next walk frame
+      expect(c.frameIndex).toBe(2);
+
+      release();
+      c.update();
+      expect(c.frameIndex).toBe(0);
+    });
+
+    it("splits a sprite sheet canvas into directional horizontal strips", function () {
+      const cols = 3;
+      const rows = 4;
+      const cellW = 16;
+      const cellH = 20;
+      const sheet = document.createElement("canvas");
+      sheet.width = cols * cellW;
+      sheet.height = rows * cellH;
+      const ctx = sheet.getContext("2d");
+
+      const colors = ["#ff0000", "#00ff00", "#0000ff", "#ffff00"];
+      colors.forEach(function (color, r) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, r * cellH, sheet.width, cellH);
+      });
+
+      const CharacterClass = freshCharacterClass();
+      const c = new CharacterClass(50, 60, W, H, SPEED, sheet, {
+        rows: rows,
+        cols: cols,
+        directionOrder: ["front", "right", "back", "left"],
+      });
+
+      expect(c.imgMap.front.width).toBe(cols * cellW);
+      expect(c.imgMap.front.height).toBe(cellH);
+      expect(c.currentImg).toBe(c.imgMap.front);
+    });
+
+    it("enforces singleton instance and updates position, size, and dungeon edge check", function () {
+      const CharacterClass = freshCharacterClass();
+      const first = new CharacterClass(50, 50, W, H, SPEED, imgMap);
+      const second = new CharacterClass(999, 999, W, H, SPEED, imgMap);
+      expect(second).toBe(first);
+      expect(first.pos.x).toBe(50);
+      expect(first.pos.y).toBe(50);
+
+      first.setPos(10, 10);
+      first.setSize(40, 40);
+      expect(first.getPos()).toEqual({ x: 10, y: 10 });
+
+      first.setDungeon({ width: 10, height: 10, isWall: function () { return false; } }, 20);
+      expect(first.isTouchingDungeonEdge()).toBe(true);
+
+      first.setPos(40, 40); // tile (2, 2) -> interior
+      expect(first.isTouchingDungeonEdge()).toBe(false);
     });
   });
 });
