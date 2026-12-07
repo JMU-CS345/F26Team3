@@ -140,14 +140,31 @@ class character {
   setPos(x, y) { this.pos.x = x; this.pos.y = y; }
   setSize(height, width) { this.h = height; this.w = width; }
 
-  // Spell utils
-  addSpell(spellID) {this.inventory.push(spellID)}
-  getSpells() {return this.inventory}
-  hasSpell(spellID) {return this.inventory.find(spellID) != -1}
+  // ---Spell utils---
+  addSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new ERROR(
+        "addSpell expects an int between 0 and 9"
+      );
+    }
+    this.inventory.push(spellID);
+  }
+  getSpells() { return this.inventory;  }
+  hasSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new ERROR(
+        "hasSpell expects an int between 0 and 9"
+      );
+    }
+    return this.inventory.find(spellID) != -1;
+  }
   // resets player spells to only have the first spell
-  clearSpells() {this.inventory = [this.inventory.slice()]}
+  clearSpells() { this.inventory = [this.inventory.slice()];  }
   // completely wipes player spells (for death)
-  wipeSpells() {this.inventory = []}
+  wipeSpells() { this.inventory = []; }
+
+  // helper method for utils
+  isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID >= 0; }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
