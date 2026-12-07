@@ -24,6 +24,7 @@ class character {
     this.frameTimer = 0;
     this.isMoving = false;
 
+    this.HealthBar = new HealthBar(100, 50, 50, 200, 20);
     this.setSpriteSheet(spriteSheet);
   }
 

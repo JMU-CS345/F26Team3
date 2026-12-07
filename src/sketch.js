@@ -140,7 +140,7 @@ async function setup() {
       canvasHeight
     );
 
-    playerHealth = new HealthBar(100, 50, 50, 200, 20);
+    //playerHealth = new HealthBar(100, 50, 50, 200, 20); moved this to inside the character
     overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
@@ -225,8 +225,8 @@ function draw() {
 
     if (encounterScreen.isOpen) {
       encounterScreen.draw();
+      smis.HealthBar.drawHealth(); // only draw healthbar when in encounter
     } else {
-      playerHealth.draw();
       if (!inShop) {          // SHOP: hide the smiski inside the shop
         smis.drawCharacter();
       }
