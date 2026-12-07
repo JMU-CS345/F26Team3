@@ -115,7 +115,7 @@ async function setup() {
   enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
   chestImage = await loadImg('./src/assets/sprites/Chest.png');
   fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
-    
+
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
     GreenSmisSheet = await loadImg('./src/assets/sprites/Green-Smiski-Walk.png');
@@ -123,7 +123,7 @@ async function setup() {
     FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
     MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
     flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
-    smis = new character(450, 550, characterSize, characterSize, smisSpeed, greySmisSheet);
+    smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet);
 
     // FLOWERS
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
