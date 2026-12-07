@@ -2,12 +2,12 @@ Index % 3 = 1 = 1 damage per turn
 Index % 3 = 2 = 5 damage
 Index % 3 = 3 = 7 damage
 
-1: Fireball - Does 5 damage once - "A fireball hits your opponent and takes 5 damage"
-2: Ignite - Does 1 damage every subsequent turn - "After being lit up, your opponent takes 1 damage from this turn on"
+1: Ignite - Does 1 damage every subsequent turn - "After being lit up, your opponent takes 1 damage from this turn on"
+2: Fireball - Does 5 damage once - "A fireball hits your opponent and takes 5 damage"
 3: Flamethrower - Does 7 damage once - "A constant steam of fire engulfs your opponent, they take 7 damage"
 4: Traumatize - does 1 damage every subsequent turn - "Your opponent is traumatized from this turn on, taking 1 damage."
-5: Daze - Does 7 damage once - "Your opponent is dazed and it takes a while to come back, they take 7 damage"
-6: Brain Bash - Does 5 damage once - "Your opponent's brain bashes against its skull and takes 5 damage"
-7: Ice Storm - Does 7 damage once - "Your opponent is struck by an ice storm and takes 7 damage"
-8: Frostbite - Does 1 damage every subsequent turn - "Your opponent acquires frostbite and takes 1 damage from this turn on"
-9: Icicle - Does 5 damage once - "An icicle impales your opponent and takes 5 damage"
+5: Brain Bash - Does 5 damage once - "Your opponent's brain bashes against its skull and takes 5 damage"
+6: Daze - Does 7 damage once - "Your opponent is dazed and it takes a while to come back, they take 7 damage"
+7: Frostbite - Does 1 damage every subsequent turn - "Your opponent acquires frostbite and takes 1 damage from this turn on"
+8: Icicle - Does 5 damage once - "An icicle impales your opponent and takes 5 damage"
+9: 7: Ice Storm - Does 7 damage once - "Your opponent is struck by an ice storm and takes 7 damage"
