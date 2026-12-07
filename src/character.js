@@ -23,6 +23,9 @@ class character {
     this.frameIndex = this.idleFrame;
     this.frameTimer = 0;
     this.isMoving = false;
+    // spellbook
+    this.inventory = [];
+    this.wallet = 0;
 
     this.HealthBar = new HealthBar(100, 100, 50, 200, 20);
     this.poison = false; // if player casts a spell that does dmg over time this flag is true;
@@ -143,6 +146,38 @@ class character {
   getPos() { return { x: this.pos.x, y: this.pos.y }; }
   setPos(x, y) { this.pos.x = x; this.pos.y = y; }
   setSize(height, width) { this.h = height; this.w = width; }
+
+  // ---Spell utils---
+  addSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new ERROR(
+        "addSpell expects an int between 1 and 9"
+      );
+    }
+    this.inventory.push(spellID);
+  }
+  getSpells() { return this.inventory;  }
+  hasSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new ERROR(
+        "hasSpell expects an int between 1 and 9"
+      );
+    }
+    return this.inventory.find(spellID) != -1;
+  }
+  // resets player spells to only have the first spell
+  clearSpells() { this.inventory = [this.inventory.slice()];  }
+  // completely wipes player spells (for death)
+  wipeSpells() { this.inventory = []; }
+
+  // helper method for utils
+  isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID > 0; }
+
+  // ---COINS---
+  addCoins(val) { wallet += val; }
+  removeCoins(val) { wallet -= val; }
+  setCoins(val) { wallet = val; } // is this type safe?
+  getCoins() { return wallet; }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
