@@ -144,7 +144,7 @@ class character {
   addSpell(spellID) {
     if (!this.isValidId(spellID)) {
       throw new ERROR(
-        "addSpell expects an int between 0 and 9"
+        "addSpell expects an int between 1 and 9"
       );
     }
     this.inventory.push(spellID);
@@ -153,7 +153,7 @@ class character {
   hasSpell(spellID) {
     if (!this.isValidId(spellID)) {
       throw new ERROR(
-        "hasSpell expects an int between 0 and 9"
+        "hasSpell expects an int between 1 and 9"
       );
     }
     return this.inventory.find(spellID) != -1;
@@ -164,7 +164,7 @@ class character {
   wipeSpells() { this.inventory = []; }
 
   // helper method for utils
-  isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID >= 0; }
+  isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID > 0; }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
