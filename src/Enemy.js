@@ -5,6 +5,4 @@ class Enemy{
     this.HealthBar = new HealthBar(100, canvasWidth - 100 - hWidth, 50, hWidth, 20);
     this.poison = false; // if player casts a spell that does dmg over time this flag is true;
   }
-
-
 }
