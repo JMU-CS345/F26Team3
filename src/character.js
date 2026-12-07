@@ -23,6 +23,8 @@ class character {
     this.frameIndex = this.idleFrame;
     this.frameTimer = 0;
     this.isMoving = false;
+    // spellbook
+    this.inventory = [];
 
     this.setSpriteSheet(spriteSheet);
   }
@@ -137,6 +139,15 @@ class character {
   getPos() { return { x: this.pos.x, y: this.pos.y }; }
   setPos(x, y) { this.pos.x = x; this.pos.y = y; }
   setSize(height, width) { this.h = height; this.w = width; }
+
+  // Spell utils
+  addSpell(spellID) {this.inventory.push(spellID)}
+  getSpells() {return this.inventory}
+  hasSpell(spellID) {return this.inventory.find(spellID) != -1}
+  // resets player spells to only have the first spell
+  clearSpells() {this.inventory = [this.inventory.slice()]}
+  // completely wipes player spells (for death)
+  wipeSpells() {this.inventory = []}
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
