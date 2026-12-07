@@ -25,6 +25,7 @@ class character {
     this.isMoving = false;
     // spellbook
     this.inventory = [];
+    this.wallet = 0;
 
     this.setSpriteSheet(spriteSheet);
   }
@@ -165,6 +166,11 @@ class character {
 
   // helper method for utils
   isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID > 0; }
+
+  // ---COINS---
+  addCoins(val) { wallet += val; }
+  removeCoins(val) { wallet -= val; }
+  setCoints(val) { wallet = val; } // is this type safe?
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
