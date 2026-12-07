@@ -1,3 +1,7 @@
+Index % 3 = 1 = 1 damage per turn
+Index % 3 = 2 = 5 damage
+Index % 3 = 3 = 7 damage
+
 1: Fireball - Does 5 damage once - "A fireball hits your opponent and takes 5 damage"
 2: Ignite - Does 1 damage every subsequent turn - "After being lit up, your opponent takes 1 damage from this turn on"
 3: Flamethrower - Does 7 damage once - "A constant steam of fire engulfs your opponent, they take 7 damage"
