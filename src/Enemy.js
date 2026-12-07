@@ -1,6 +1,9 @@
 class Enemy{
   static inventory = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  constructor(HealthBar) {
-    this.HealthBar = HealthBar;
+  constructor() {
+    const hWidth = 200
+    this.HealthBar = new HealthBar(100, canvasWidth - 100 - hWidth, 50, hWidth, 20);
   }
+
+
 }
