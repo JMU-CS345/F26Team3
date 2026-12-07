@@ -53,12 +53,12 @@ We have been able to complete the other sprint velocities. Last sprint we comple
 |    86     |    As a user, I want to pick up coins from chests, so that I can buy potions        |    2      |   Sam    | [X]    |
 |  87       |   As a developer, I want a list of spells, so that everyone knows what the spells are called and what they do         |    1      |    Anna   | [X]    |
 |   88      |     As a user, I want to have an inventory, so that I can store my spells and my coins        |     2     |   Nic    | [x]    |
-|   89   | A a user, I want there to be a fight mechanic, so that I can defeat my enemies | 5 | Brandon | [X] |
+|   89   | As a user, I want there to be a fight mechanic, so that I can defeat my enemies | 5 | Brandon | [X] |
 | 90 | As a developer I want there to be an enemy class so that there is something to fight  | 3| Nic| [X] |
 
 **Total points:** 23
 
-**Notes:** N/A
+**Notes:** #84–#90 were pulled in priority order from the top of the backlog.
 
 ---
 
