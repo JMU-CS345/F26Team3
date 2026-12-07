@@ -27,7 +27,7 @@ class HealthBar {
     return this.currentHealth === 0;
   }
 
-  drawHealth(x, y, width, height) {
+  drawHealth() {
     noStroke();
     fill(210, 210, 210);
     rect(this.x, this.y, this.width, this.height);
