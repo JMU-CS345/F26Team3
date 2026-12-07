@@ -171,6 +171,7 @@ class character {
   addCoins(val) { wallet += val; }
   removeCoins(val) { wallet -= val; }
   setCoins(val) { wallet = val; } // is this type safe?
+  getCoins() { return wallet; }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
