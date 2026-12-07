@@ -125,6 +125,9 @@ async function setup() {
     flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
     smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet);
 
+    // ENEMY
+    evilSmis = new Enemy();
+
     // FLOWERS
     fireFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Fire.png');
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
@@ -140,7 +143,6 @@ async function setup() {
       canvasHeight
     );
 
-    playerHealth = new HealthBar(100, 50, 50, 200, 20);
     overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
@@ -225,8 +227,9 @@ function draw() {
 
     if (encounterScreen.isOpen) {
       encounterScreen.draw();
+      smis.HealthBar.drawHealth(); // only draw healthbar when in encounter
+      evilSmis.HealthBar.drawHealth();
     } else {
-      playerHealth.draw();
       if (!inShop) {          // SHOP: hide the smiski inside the shop
         smis.drawCharacter();
       }

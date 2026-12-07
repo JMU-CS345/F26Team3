@@ -27,6 +27,8 @@ class character {
     this.inventory = [];
     this.wallet = 0;
 
+    this.HealthBar = new HealthBar(100, 100, 50, 200, 20);
+    this.poison = false; // if player casts a spell that does dmg over time this flag is true;
     this.setSpriteSheet(spriteSheet);
   }
 
@@ -123,6 +125,10 @@ class character {
   setSpriteSheet(spriteSheet) {
     this.imgMap = this.#buildDirectionalMap(spriteSheet);
     this.currentImg = this.imgMap.front ?? Object.values(this.imgMap)[0] ?? null;
+  }
+
+  setPoison(bool) {
+    this.poison = poison; // type safe?
   }
 
   checkCollision(px, py) {
