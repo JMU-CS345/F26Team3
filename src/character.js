@@ -170,7 +170,7 @@ class character {
   // ---COINS---
   addCoins(val) { wallet += val; }
   removeCoins(val) { wallet -= val; }
-  setCoints(val) { wallet = val; } // is this type safe?
+  setCoins(val) { wallet = val; } // is this type safe?
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
