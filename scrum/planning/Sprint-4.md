@@ -38,7 +38,7 @@ A player can get money from the chests to pay for potions in the shop. They can 
 
 **Why this commitment is realistic:** *(Compare it to your velocity and capacity. If you are committing more than last sprint's velocity, explain why.)*
 
-We have been able to complete the other sprint velocities, so we are confident that we can add more this time. 
+We have been able to complete the other sprint velocities. Last sprint we completed 17 points and established the core game. We have the base classes we need to implement these features already which is why we can take on the full 23 points.
 
 ---
 
@@ -49,7 +49,7 @@ We have been able to complete the other sprint velocities, so we are confident t
 | Issue # | User story | Estimate | Owner | Ready? |
 |---------|------------|----------|-------|--------|
 |   84      |  As a user, i want to be able to purchase potions so that I can use their spells against enemies          |     5     |   Anna    | [X]    |
-|    85     |    As a user, I want the dungeon to have cool walls and floors as well as enemy drawings and coins and an enemy encounter screen, so that my eyes are not assulted        |     5    |    Sam   | [X]    |
+|    85     |    As a user, I want the dungeon to have cool walls and floors as well as enemy drawings and coins and an enemy encounter screen, so that my eyes are not assaulted        |     5    |    Sam   | [X]    |
 |    86     |    As a user, I want to pick up coins from chests, so that I can buy potions        |    2      |   Sam    | [X]    |
 |  87       |   As a developer, I want a list of spells, so that everyone knows what the spells are called and what they do         |    1      |    Anna   | [X]    |
 |   88      |     As a user, I want to have an inventory, so that I can store my spells and my coins        |     2     |   Nic    | [x]    |
@@ -58,7 +58,7 @@ We have been able to complete the other sprint velocities, so we are confident t
 
 **Total points:** 23
 
-**Notes:** _
+**Notes:** N/A
 
 ---
 
@@ -73,6 +73,7 @@ We have been able to complete the other sprint velocities, so we are confident t
 - [ ] Add the spells to inventory
 - [ ] Create tests
 - [ ] Create pull request
+- [ ] Review pull request
 
 ### Issue #85: Dungeon Drawings
 
@@ -84,15 +85,24 @@ We have been able to complete the other sprint velocities, so we are confident t
 - [ ] Replace placeholder encounter screen
 - [ ] Draw smiski coin
 - [ ] Replace placeholder in the encounter screen (Chest -> coin)
+- [ ] Create tests
+- [ ] Create pull request
+- [ ] Review pull request
 
 
 ### Issue #86: Coin Mechanic
 - [ ] Add text to say how many coins they got
 - [ ] Add coins to inventory
+- [ ] Create tests
+- [ ] Create pull request
+- [ ] Review pull request
 
  ### Issue #87: List of spells 
  - [ ] Create a list of spells in a text file
  - [ ] Add discriptions for the spells
+ - [ ] Create tests
+ - [ ] Create pull request
+ - [ ] Review pull request
 
 ### Issue #88: Inventory
 - [ ] Create a data sturcture to hold the items
@@ -100,17 +110,24 @@ We have been able to complete the other sprint velocities, so we are confident t
 - [ ] Create an attribute for the coin count (wallet)
 - [ ] Create tests
 - [ ] Create pull request
+- [ ] Review pull request
 
 ### Issue #89: Fight Mechanic 
 - [ ] When the user touches enemy, it will go to fight screen
 - [ ] place holder spells 
 - [ ] When the user clicks the key corresponding to the spell, the enemy will lose health
 - [ ] When the enemy's health hits zero, the enemy encounter is over and the icon is gone
+- [ ] Create tests
+- [ ] Create pull request
+- [ ] Review pull request
 
 ### Issue #90: Enemy class
 - [ ] Create the class file with a constructor
 - [ ] Give the enemy an inventory (spells)
 - [ ] Give the enemy a health bar
+- [ ] Create tests
+- [ ] Create pull request
+- [ ] Review pull request
 
 
 ---
