@@ -11,6 +11,15 @@ let dungeonWallImage;
 let dungeonImageCache;
 let enemyImage;
 let chestImage;
+let brainBash;
+let daze;
+let fireball;
+let flamethrower;
+let frostbite;
+let iceStorm;
+let icicle;
+let ignite;
+let traumatize;
 let fightScreenImage;
 let showDungeon = true;
 const canvasWidth = 1000;
@@ -133,6 +142,18 @@ async function setup() {
     iceFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Ice.png');
     mindFlower = await loadImg('./src/assets/sprites/Smiski-Flower-Mind.png');
 
+    // POTIONS
+    brainBash = await loadImg('./src/assets/shop_sprites/brain_bash.PNG');
+    daze = await loadImg('./src/assets/shop_sprites/daze.PNG');
+    fireball =  await loadImg('./src/assets/shop_sprites/fireball.PNG');
+    flamethrower =  await loadImg('./src/assets/shop_sprites/flamethrower.PNG');
+    frostbite =  await loadImg('./src/assets/shop_sprites/frostbite.PNG');
+    iceStorm =  await loadImg('./src/assets/shop_sprites/ice_storm.PNG');
+    icicle =  await loadImg('./src/assets/shop_sprites/icicle.PNG');
+    ignite =  await loadImg('./src/assets/shop_sprites/ignite.PNG');
+    traumatize  = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
+
+
     dungeonEnemies = new DungeonEnemies(enemyImage);
     const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
     chests = new Chests(chestImage);
@@ -165,6 +186,8 @@ function draw() {
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
+    // For testing
+    // smis.setCoins(60);
     smis.drawCharacter();
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
@@ -210,7 +233,7 @@ function draw() {
     } else {
       // SHOP: the shop is its own scene, so the overworld and movement are skipped
       if (inShop) {
-        popMart.drawShop();
+        popMart.drawShop(smis);
       } else {
         overWorld.drawOverWorld();
         // reset smiski spawn params
@@ -237,15 +260,21 @@ function draw() {
   }
 }
 
-// SHOP
 function leaveShop() {
   inShop = false;
-  smis.setPos(465, 330); // just below the door, so it doesn't instantly re-trigger
+  popMart.message = null;
+  smis.setPos(465, 330);
 }
 
 function mousePressed() {
   if (titleScreen) titleScreen.mousePressed();
-  if (inShop && popMart.isOverExit(mouseX, mouseY)) leaveShop(); // SHOP
+  if (inShop) {
+    if (!popMart.message && popMart.isOverExit(mouseX, mouseY)) {
+      leaveShop();
+    } else {
+      popMart.handleClick(mouseX, mouseY, smis);
+    }
+  }
 }
 
 function keyPressed() {

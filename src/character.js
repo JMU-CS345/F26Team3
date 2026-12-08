@@ -148,23 +148,22 @@ class character {
   setSize(height, width) { this.h = height; this.w = width; }
 
   // ---Spell utils---
-  addSpell(spellID) {
-    if (!this.isValidId(spellID)) {
-      throw new ERROR(
-        "addSpell expects an int between 1 and 9"
-      );
-    }
-    this.inventory.push(spellID);
+ // returns true if the spell was added, false if the player already owns it
+addSpell(spellID) {
+  if (!this.isValidId(spellID)) {
+    throw new Error("addSpell expects an int between 1 and 9");
   }
-  getSpells() { return this.inventory;  }
-  hasSpell(spellID) {
-    if (!this.isValidId(spellID)) {
-      throw new ERROR(
-        "hasSpell expects an int between 1 and 9"
-      );
-    }
-    return this.inventory.find(spellID) != -1;
+  if (this.inventory.includes(spellID)) return false;
+  this.inventory.push(spellID);
+  return true;
+}
+
+hasSpell(spellID) {
+  if (!this.isValidId(spellID)) {
+    throw new Error("hasSpell expects an int between 1 and 9");
   }
+  return this.inventory.includes(spellID);
+}
   // resets player spells to only have the first spell
   clearSpells() { this.inventory = [this.inventory.slice()];  }
   // completely wipes player spells (for death)
@@ -174,10 +173,10 @@ class character {
   isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID > 0; }
 
   // ---COINS---
-  addCoins(val) { wallet += val; }
-  removeCoins(val) { wallet -= val; }
-  setCoins(val) { wallet = val; } // is this type safe?
-  getCoins() { return wallet; }
+  addCoins(val) { this.wallet += val; }
+  removeCoins(val) { this.wallet -= val; }
+  setCoins(val) { this.wallet = val; } // is this type safe?
+  getCoins() { return this.wallet; }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
