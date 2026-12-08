@@ -65,7 +65,8 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the mind", 500, 300);
+            text("You are a Smiski of the mind", 500, 100);
+            text("You receive a potion of Traumatize to start!", 500, 175);
         }
         else if (this.flower === 2) {
             background(219, 142, 102);
@@ -73,7 +74,9 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the flames", 500, 300);
+            text("You are a Smiski of the flames", 500, 100);
+            text("You receive a potion of Ignite to start!", 500, 175);
+            drawImg('./src/assets/shop_sprites/traumatize.PNG', 100, 100, 100, 100);
         }
         else if (this.flower === 3) {
             background(163, 192, 223);
@@ -81,7 +84,9 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the frost", 500, 300);
+            text("You are a Smiski of the frost", 500, 100);
+            text("You receive a potion of Ice Storm to start!", 500, 175);
+
 
         } else {
             background(0);

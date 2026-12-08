@@ -23,6 +23,7 @@ class character {
     this.frameIndex = this.idleFrame;
     this.frameTimer = 0;
     this.isMoving = false;
+    
     // spellbook
     this.inventory = [];
     this.wallet = 0;
