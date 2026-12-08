@@ -136,24 +136,22 @@ drawPotionButtons() {
 }
 
 choosePotion(smiski, potion) {
+  // already owned -> can't buy twice
+  if (smiski.hasSpell(potion.spell)) {
+    this.showMessage(potion, false, "Already owned!");
+    return;
+  }
   if (smiski.getCoins() < potion.price) {
-    this.showMessage(potion, false);
+    this.showMessage(potion, false, "Not enough coins!");
     return;
   }
-  if (!smiski.addSpell(potion.spell)) {
-    this.showMessage(potion, false, "You already own this spell!");
-    return;
-  }
+  smiski.addSpell(potion.spell);
   smiski.removeCoins(potion.price);
   this.showMessage(potion, true);
 }
 
 showMessage(potion, success, failText = "Not enough coins!") {
   this.message = { potion, success, failText, start: millis() };
-}
-
-showMessage(potion, success) {
-  this.message = { potion, success, start: millis() };
 }
 
 drawMessage() {
@@ -180,7 +178,7 @@ drawMessage() {
   textAlign(CENTER, CENTER);
   fill(75, 1, 80);
   textSize(32);
-  text(m.success ? "Spell added!" : "Not enough coins!", width / 2, cy + 45);
+  text(m.success ? "Spell added!" : m.failText, width / 2, cy + 45);
 
   textSize(22);
   text(m.potion.name + " (" + m.potion.price + " coins)", width / 2, cy + 85);

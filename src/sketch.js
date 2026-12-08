@@ -186,6 +186,7 @@ function draw() {
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
+    smis.setCoins(60);
     smis.drawCharacter();
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
