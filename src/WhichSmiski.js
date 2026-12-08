@@ -1,8 +1,11 @@
 class WhichSmiski {
-    constructor() {
+    constructor(traumatize, ignite, frostBite) {
         this.selectedSmiski = true;
         this.flower = 2;
         this.btn = { x: 500, y: 400, w: 200, h: 60 };
+        this.traumatize = traumatize;
+        this.ignite = ignite;
+        this.frostBite = frostBite;
     }
 
     setFlower(flow) {
@@ -67,6 +70,7 @@ class WhichSmiski {
             textSize(50);
             text("You are a Smiski of the mind", 500, 100);
             text("You receive a potion of Traumatize to start!", 500, 175);
+            drawImg(this.traumatize, 100, 100, 100, 100);
         }
         else if (this.flower === 2) {
             background(219, 142, 102);
@@ -76,7 +80,7 @@ class WhichSmiski {
             textSize(50);
             text("You are a Smiski of the flames", 500, 100);
             text("You receive a potion of Ignite to start!", 500, 175);
-            drawImg('./src/assets/shop_sprites/traumatize.PNG', 100, 100, 100, 100);
+            drawImg(this.ignite, 100, 100, 100, 100);
         }
         else if (this.flower === 3) {
             background(163, 192, 223);
@@ -85,7 +89,8 @@ class WhichSmiski {
             textFont('Georgia')
             textSize(50);
             text("You are a Smiski of the frost", 500, 100);
-            text("You receive a potion of Ice Storm to start!", 500, 175);
+            text("You receive a potion of Frostbite to start!", 500, 175);
+            drawImg(this.frostBite, 100, 100, 100, 100);
 
 
         } else {
