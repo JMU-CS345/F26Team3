@@ -12,15 +12,15 @@ class Shop {
     // (images are loaded in sketch.js before the Shop is created)
     // in the constructor: add prices + spell ids, and message state
   this.potions = [
-    { name: "Fireball",     img: fireball,     price: 5,  spell: 1 },
-    { name: "Ignite",       img: ignite,       price: 10, spell: 2 },
+    { name: "Ignite",       img: ignite,       price: 10, spell: 1 },
+    { name: "Fireball",     img: fireball,     price: 5,  spell: 2 },
     { name: "Flamethrower", img: flamethrower, price: 15, spell: 3 },
     { name: "Traumatize",   img: traumatize,   price: 5,  spell: 4 },
-    { name: "Daze",         img: daze,         price: 10, spell: 5 },
-    { name: "Brain Bash",   img: brainBash,    price: 15, spell: 6 },
-    { name: "Ice Storm",    img: iceStorm,     price: 5,  spell: 7 },
-    { name: "Frostbite",    img: frostbite,    price: 10, spell: 8 },
-    { name: "Icicle",       img: icicle,       price: 15, spell: 9 },
+    { name: "Brain Bash",   img: brainBash,    price: 15, spell: 5 },
+    { name: "Daze",         img: daze,         price: 10, spell: 6 },
+    { name: "Frostbite",    img: frostbite,    price: 10, spell: 7 },
+    { name: "Icicle",       img: icicle,       price: 15, spell: 8 },
+    { name: "Ice Storm",    img: iceStorm,     price: 5,  spell: 9 },
   ];
 
   this.message = null;          // { potion, success, start } while the screen is showing
