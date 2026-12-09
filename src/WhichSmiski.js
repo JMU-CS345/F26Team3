@@ -63,15 +63,15 @@ class WhichSmiski {
     setPotion(smiski) {
         // add mind potion to mind smiski
         if (mageSelectScreen.fChoice === 1) {
-            smis.addSpell(4);
+            smiski.addSpell(4);
         }
         // add fire potion to fire smiski
         if (mageSelectScreen.fChoice === 2) {
-            smis.addSpell(1);
+            smiski.addSpell(1);
         }
         // add ice potion to ice smiski
         if (mageSelectScreen.fChoice === 3) {
-            smis.addSpell(7);
+            smiski.addSpell(7);
         }
     }
 
