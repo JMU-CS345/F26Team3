@@ -192,20 +192,7 @@ function draw() {
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
-
-    // add mind potion to mind smiski
-    if (mageSelectScreen.fChoice === 1) {
-      smis.addSpell(4);
-    }
-    // add fire potion to fire smiski
-    if (mageSelectScreen.fChoice === 2) {
-      smis.addSpell(1);
-    }
-    // add ice potion to ice smiski
-    if (mageSelectScreen.fChoice === 3) {
-      smis.addSpell(7);
-    }
-    
+    whichSmiski.setPotion(smis);
     smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
   } else {
     cursor(ARROW);
