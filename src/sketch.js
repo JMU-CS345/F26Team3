@@ -167,7 +167,7 @@ async function setup() {
     overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
-    whichSmiski = new WhichSmiski();
+    whichSmiski = new WhichSmiski(traumatize, ignite, frostbite);
     popMart = new Shop(); // SHOP: class in shop.js must be named Shop
 
     ready = true;
@@ -192,6 +192,7 @@ function draw() {
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
+    whichSmiski.setPotion(smis);
     smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
   } else {
     cursor(ARROW);
