@@ -21,6 +21,7 @@ let icicle;
 let ignite;
 let traumatize;
 let fightScreenImage;
+let coin;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -120,10 +121,11 @@ async function setup() {
     caveImage = await loadImg('./src/assets/environment/Cave.png');
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
-  smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
-  enemyImage = await loadImg('./src/assets/placeholders/enemy.svg');
-  chestImage = await loadImg('./src/assets/sprites/Chest.png');
-  fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+    smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
+    enemyImage = await loadImg('./src/assets/sprites/Iksims-Sprite.png');
+    chestImage = await loadImg('./src/assets/sprites/Chest.png');
+    coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
+    fightScreenImage = await loadImg('./src/assets/environment/Encounter_Background.png');
 
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
@@ -145,13 +147,13 @@ async function setup() {
     // POTIONS
     brainBash = await loadImg('./src/assets/shop_sprites/brain_bash.PNG');
     daze = await loadImg('./src/assets/shop_sprites/daze.PNG');
-    fireball =  await loadImg('./src/assets/shop_sprites/fireball.PNG');
-    flamethrower =  await loadImg('./src/assets/shop_sprites/flamethrower.PNG');
-    frostbite =  await loadImg('./src/assets/shop_sprites/frostbite.PNG');
-    iceStorm =  await loadImg('./src/assets/shop_sprites/ice_storm.PNG');
-    icicle =  await loadImg('./src/assets/shop_sprites/icicle.PNG');
-    ignite =  await loadImg('./src/assets/shop_sprites/ignite.PNG');
-    traumatize  = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
+    fireball = await loadImg('./src/assets/shop_sprites/fireball.PNG');
+    flamethrower = await loadImg('./src/assets/shop_sprites/flamethrower.PNG');
+    frostbite = await loadImg('./src/assets/shop_sprites/frostbite.PNG');
+    iceStorm = await loadImg('./src/assets/shop_sprites/ice_storm.PNG');
+    icicle = await loadImg('./src/assets/shop_sprites/icicle.PNG');
+    ignite = await loadImg('./src/assets/shop_sprites/ignite.PNG');
+    traumatize = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
 
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
