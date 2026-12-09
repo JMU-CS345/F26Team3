@@ -47,7 +47,7 @@ drawShop(smiski) {
   textAlign(CENTER, CENTER);
   fill(75, 1, 80);
   textSize(40);
-  text("Wanna buy a potion?", width / 2, 40);
+  text('"Potions give you Power" - POP-Mart', width / 2, 40);
 
   textSize(20);
   text("          5 coins                  10 coins                  15 coins          ", width/2, 80)
