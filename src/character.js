@@ -129,7 +129,7 @@ class character {
   }
 
   setPoison(bool) {
-    this.poison = poison; // type safe?
+    this.poison = bool; // type safe?
   }
 
   checkCollision(px, py) {
