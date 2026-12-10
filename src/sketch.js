@@ -3,6 +3,7 @@ let overWorld;
 let playerHealth;
 let smis;
 let popMart;
+let secretMessage;
 let inShop = false; // SHOP
 let ready = false;  // set true at the end of setup()
 let dungeon;
@@ -166,11 +167,12 @@ async function setup() {
       canvasHeight
     );
 
-    overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
+    overWorld = new OverWorld(backgroundImage, caveImage, shopImage, coinImage);
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
     whichSmiski = new WhichSmiski(traumatize, ignite, frostbite);
-    popMart = new Shop(); // SHOP: class in shop.js must be named Shop
+    popMart = new Shop(coinImage); 
+    secretMessage = new Secret(fireFlower, iceFlower, mindFlower);
 
     ready = true;
   } catch (e) {
@@ -188,8 +190,6 @@ function draw() {
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
-    // For testing
-    // smis.setCoins(60);
     smis.drawCharacter();
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
@@ -247,6 +247,14 @@ function draw() {
           enterCave();
         } else if (overWorld.shopping(smis)) {
           inShop = true;
+        } else if (overWorld.foundSecret(smis)) {
+          secretMessage.drawSecretMessage();
+          secretMessage.drawFlowers();
+          if (secretMessage.canAdd) {
+            smis.addCoins(5);
+            secretMessage.canAdd = false;
+          }
+          
         }
       }
     }
