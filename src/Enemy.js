@@ -1,8 +1,37 @@
-class Enemy{
-  static inventory = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  constructor() {
-    const hWidth = 200
-    this.HealthBar = new HealthBar(100, canvasWidth - 100 - hWidth, 50, hWidth, 20);
-    this.poison = false; // if player casts a spell that does dmg over time this flag is true;
+class Enemy {
+  constructor(image = null, width = 1000) {
+    this.image = image;
+    this.poison = false;
+    this.poisonStacks = 0;
+    this.poisonTickDamage = 0;
+    this.poisonSpellName = "";
+    this.poisonedAtTurn = 0;
+    this.subsequentEffects = [];
+    const healthBarWidth = 200;
+    this.HealthBar = new HealthBar(
+      100,
+      width - 100 - healthBarWidth,
+      50,
+      healthBarWidth,
+      20
+    );
   }
+
+  reset() {
+    this.HealthBar.heal(this.HealthBar.maxHealth);
+    this.poison = false;
+    this.poisonStacks = 0;
+    this.poisonTickDamage = 0;
+    this.poisonSpellName = "";
+    this.poisonedAtTurn = 0;
+    this.subsequentEffects = [];
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.Enemy = Enemy;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = Enemy;
 }
