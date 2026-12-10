@@ -20,7 +20,7 @@ class Secret {
         text("And sat right down for the smiski hour", 500, 225)
         text("The smiskis glowed and the smiskis showed", 500, 250)
         text("Other smiskis their smiski woes", 500, 275)
-        text("The smiki highs and the smiski lows", 500, 300)
+        text("The smiski highs and the smiski lows", 500, 300)
         text("And other things a smiski knows", 500, 325)
         text("I glanced upon my smiski flower", 500, 350)
         text("Suddenly feeling smiski sour", 500, 375)
