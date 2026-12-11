@@ -140,6 +140,9 @@ class EncounterScreen {
     }
 
     this.pendingPlayerSpell = spell;
+    // poison lasts the whole fight, so reload every stack's tick at the start of each round
+    this.refillPoisonTicks(this.enemy);
+    this.refillPoisonTicks(this.player);
     if (this.hasPendingSubsequentDamage(this.enemy)) {
       this.phase = "enemy-poison-impact";
       this.phaseFrames = 0;
@@ -344,6 +347,15 @@ class EncounterScreen {
       `${effect.name || "Ongoing damage"} tick: ` +
       `${actualDamage} damage to ${targetName}.`;
     return actualDamage;
+  }
+
+  // Reloads the tick queue from every active poison stack. Ticking consumes the queue,
+  // so without this a stack would only ever deal damage once.
+  refillPoisonTicks(target) {
+    const stacks = target.poisonStackEffects || [];
+    target.subsequentEffects = stacks.slice();
+    target.poisonTickDamage = stacks.length;
+    target.poison = stacks.length > 0;
   }
 
   hasPendingSubsequentDamage(target) {
