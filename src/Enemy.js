@@ -32,7 +32,7 @@ class Enemy {
 
   setMiniBoss(isMiniBoss) {
     this.isMiniBoss = isMiniBoss;
-    this.HealthBar.maxHealth = isMiniBoss ? 75 : 50;
+    this.HealthBar.maxHealth = isMiniBoss ? 60 : 25;
     this.HealthBar.currentHealth = this.HealthBar.maxHealth;
   }
 }
