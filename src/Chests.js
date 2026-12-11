@@ -4,9 +4,11 @@ class Chests {
     this.random = random;
     this.spriteSize = 32;
     this.chests = [];
+    this.dismissedChest = null;
   }
 
   spawn(dungeon, tileSize, safeStart, count = 3, occupiedPositions = []) {
+    this.dismissedChest = null;
     this.chests = this._spawnPositions(
       dungeon,
       tileSize,
@@ -94,22 +96,40 @@ class Chests {
     return true;
   }
 
+  // Returns the chest the player is touching, or null. A dismissed chest is ignored
+  // until the player stops overlapping it.
   checkEncounter(player) {
     const position = player.getPos();
+    const overlaps = (chest) =>
+      !chest.opened &&
+      position.x < chest.x + this.spriteSize &&
+      position.x + player.w > chest.x &&
+      position.y < chest.y + this.spriteSize &&
+      position.y + player.h > chest.y;
+
+    if (this.dismissedChest && !overlaps(this.dismissedChest)) {
+      this.dismissedChest = null;
+    }
     return (
-      this.chests.find(
-        (chest) =>
-          !chest.opened &&
-          position.x < chest.x + this.spriteSize &&
-          position.x + player.w > chest.x &&
-          position.y < chest.y + this.spriteSize &&
-          position.y + player.h > chest.y
-      ) || null
+      this.chests.find((chest) => chest !== this.dismissedChest && overlaps(chest)) || null
     );
   }
 
+  // Stops a chest from re-triggering until the player walks away from it.
+  dismiss(chest) {
+    if (this.chests.includes(chest)) {
+      this.dismissedChest = chest;
+    }
+  }
+
   open(chest, player) {
-    if (!this.chests.includes(chest) || chest.opened) {
+    if (
+      !this.chests.includes(chest) ||
+      chest.opened ||
+      !player ||
+      !player.hasKey() ||
+      !player.useKey()
+    ) {
       return 0;
     }
 

@@ -4,17 +4,36 @@ class DungeonEnemies {
     this.random = random;
     this.spriteSize = 32;
     this.enemies = [];
+    this.dungeonCount = 0;
   }
 
   spawn(dungeon, tileSize, safeStart, count = 4, occupiedPositions = []) {
+    this.dungeonCount++;
+    const miniBossRoll = this.random();
     this.enemies = this._spawnPositions(
       dungeon,
       tileSize,
       safeStart,
       count,
       occupiedPositions
-    ).map((position) => ({ ...position, image: this.image, resolved: false }));
+    ).map((position) => ({
+      ...position,
+      image: this.image,
+      resolved: false,
+      miniBoss: false,
+    }));
+    if (
+      this.enemies.length > 0 &&
+      this.shouldSpawnMiniBoss(this.dungeonCount, miniBossRoll)
+    ) {
+      const miniBossIndex = Math.floor(this.random() * this.enemies.length);
+      this.enemies[miniBossIndex].miniBoss = true;
+    }
     return this.enemies;
+  }
+
+  shouldSpawnMiniBoss(dungeonNumber, randomRoll) {
+    return dungeonNumber % 5 === 0 || randomRoll < 0.15;
   }
 
   _spawnPositions(dungeon, tileSize, safeStart, count, occupiedPositions) {

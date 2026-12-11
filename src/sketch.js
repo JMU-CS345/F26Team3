@@ -10,6 +10,7 @@ let dungeonFloorImage;
 let dungeonWallImage;
 let dungeonImageCache;
 let enemyImage;
+let enemyPlaceholderImage;
 let chestImage;
 let brainBash;
 let daze;
@@ -124,6 +125,7 @@ async function setup() {
 
     smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
     enemyImage = await loadImg('./src/assets/sprites/Iksims-Sprite.png');
+    enemyPlaceholderImage = await loadImg('./src/assets/placeholders/enemy.svg');
     chestImage = await loadImg('./src/assets/sprites/Chest.png');
     coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
     fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
@@ -175,7 +177,9 @@ async function setup() {
         7: frostbite,
         8: icicle,
         9: iceStorm,
-      }
+      },
+      Math.random,
+      enemyPlaceholderImage
     );
 
     overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
@@ -302,6 +306,27 @@ function keyPressed() {
     return;
   }
 
+  if (
+    encounterScreen &&
+    encounterScreen.isOpen &&
+    encounterScreen.kind === "chest" &&
+    (keyCode === 69 || key === "e" || key === "E")
+  ) {
+    if (encounterScreen.chestLocked || encounterScreen.chestReward) {
+      const chest = encounterScreen.encounter;
+      encounterScreen.close();
+      chests.dismiss(chest);
+      showDungeon = true;
+      smis.setDungeon(dungeon, dungeonTileSize);
+    } else if (!smis.hasKey()) {
+      encounterScreen.showChestLocked();
+    } else {
+      const coins = chests.open(encounterScreen.encounter, smis);
+      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage);
+    }
+    return;
+  }
+
   if (encounterScreen && encounterScreen.isOpen && encounterScreen.kind === "enemy") {
     if (key === "1" || key === "2" || key === "3") {
       encounterScreen.castSpellAt(Number(key) - 1);
@@ -322,17 +347,4 @@ function keyPressed() {
     }
   }
 
-  if (
-    encounterScreen &&
-    encounterScreen.isOpen &&
-    encounterScreen.kind === "chest" &&
-    (key === "e" || key === "E")
-  ) {
-    if (encounterScreen.chestReward) {
-      encounterScreen.close();
-    } else {
-      const coins = chests.open(encounterScreen.encounter, smis);
-      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage);
-    }
-  }
 }

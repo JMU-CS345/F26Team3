@@ -1,10 +1,18 @@
 class EncounterScreen {
-  constructor(fightBackground, width, height, spellImages = {}, random = Math.random) {
+  constructor(
+    fightBackground,
+    width,
+    height,
+    spellImages = {},
+    random = Math.random,
+    miniBossImage = null
+  ) {
     this.fightBackground = fightBackground;
     this.width = width;
     this.height = height;
     this.spellImages = spellImages;
     this.random = random;
+    this.miniBossImage = miniBossImage;
     this.kind = null;
     this.encounter = null;
     this.player = null;
@@ -21,6 +29,7 @@ class EncounterScreen {
     this.lastEnemySpell = null;
     this.coinsLost = 0;
     this.chestReward = null;
+    this.chestLocked = false;
   }
 
   get isOpen() {
@@ -38,6 +47,7 @@ class EncounterScreen {
     this.pendingPlayerSpell = null;
     this.coinsLost = 0;
     this.chestReward = null;
+    this.chestLocked = false;
 
     if (kind === "enemy") {
       if (!player || !enemy) {
@@ -45,6 +55,7 @@ class EncounterScreen {
       }
       this.player = player;
       this.enemy = enemy;
+      this.enemy.setMiniBoss(Boolean(encounter.miniBoss));
       this.enemy.reset();
       this.player.poison = false;
       this.player.poisonStacks = 0;
@@ -52,6 +63,7 @@ class EncounterScreen {
       this.player.poisonSpellName = "";
       this.player.poisonedAtTurn = 0;
       this.player.subsequentEffects = [];
+      this.player.poisonStackEffects = [];
       this.playerShakeFrames = 0;
       this.enemyShakeFrames = 0;
       this.lastEnemySpell = null;
@@ -72,6 +84,7 @@ class EncounterScreen {
       this.player.poisonSpellName = "";
       this.player.poisonedAtTurn = 0;
       this.player.subsequentEffects = [];
+      this.player.poisonStackEffects = [];
     }
     if (this.enemy) {
       this.enemy.poison = false;
@@ -80,6 +93,7 @@ class EncounterScreen {
       this.enemy.poisonSpellName = "";
       this.enemy.poisonedAtTurn = 0;
       this.enemy.subsequentEffects = [];
+      this.enemy.poisonStackEffects = [];
     }
     this.kind = null;
     this.encounter = null;
@@ -93,6 +107,7 @@ class EncounterScreen {
     this.pendingPlayerSpell = null;
     this.coinsLost = 0;
     this.chestReward = null;
+    this.chestLocked = false;
     this.lastEnemySpell = null;
     return encounter;
   }
@@ -162,8 +177,19 @@ class EncounterScreen {
       (this.phase !== "player-poison-impact" &&
         this.phase !== "player-impact" &&
         this.phase !== "enemy-poison-impact" &&
-        this.phase !== "enemy-impact")
+        this.phase !== "enemy-impact" &&
+        this.phase !== "pending-player-spell")
     ) {
+      return;
+    }
+
+    if (this.phase === "pending-player-spell") {
+      this.phaseFrames++;
+      if (this.phaseFrames < EncounterScreen.SHAKE_DURATION_FRAMES) {
+        return;
+      }
+      this.phaseFrames = 0;
+      this.performPlayerSpell();
       return;
     }
 
@@ -189,7 +215,8 @@ class EncounterScreen {
             this.phase = "enemy-poison-impact";
             this.phaseFrames = 0;
           } else {
-            this.performPlayerSpell();
+            this.phase = "pending-player-spell";
+            this.phaseFrames = 0;
           }
         } else {
           this.performEnemySpell();
@@ -206,7 +233,8 @@ class EncounterScreen {
       } else {
         this.enemy.poison = false;
         if (this.pendingPlayerSpell) {
-          this.performPlayerSpell();
+          this.phase = "pending-player-spell";
+          this.phaseFrames = 0;
         } else {
           this.performEnemySpell();
         }
@@ -230,7 +258,12 @@ class EncounterScreen {
 
   performEnemySpell() {
     this.lastEnemySpell = this.getEnemySpell();
-    const damage = this.applySpell(this.lastEnemySpell, this.player, "player");
+    const damage = this.applySpell(
+      this.lastEnemySpell,
+      this.player,
+      "player",
+      this.getEnemyDamageMultiplier()
+    );
     this.message = `Enemy cast ${this.lastEnemySpell.name}: ${damage} damage.`;
     if (this.player.HealthBar.isDepleted()) {
       this.finish("lost");
@@ -241,40 +274,69 @@ class EncounterScreen {
     this.phaseFrames = 0;
   }
 
-  applySpell(spell, target, targetSide) {
+  getEnemyDamageMultiplier() {
+    const ownedSpells = Array.from(new Set(this.player.inventory || []));
+    const spellCount = ownedSpells.length;
+    const additionalSpells = Math.max(0, spellCount - 1);
+    const highestTier = ownedSpells.reduce((tier, spellId) => {
+      const spellTier = spellId % 3 === 0 ? 3 : spellId % 3;
+      return Math.max(tier, spellTier);
+    }, 1);
+    const tierMultiplier =
+      EncounterScreen.ENEMY_TIER_DAMAGE_MULTIPLIERS[highestTier];
+    const damageMultiplier =
+      tierMultiplier +
+      additionalSpells *
+        EncounterScreen.ENEMY_DAMAGE_MULTIPLIER_PER_SPELL;
+    return Math.ceil(damageMultiplier);
+  }
+
+  applySpell(spell, target, targetSide, damageMultiplier = 1) {
     if (spell.damageOverTime) {
       const currentStacks = target.poisonStacks || 0;
       target.poisonStacks = currentStacks + 1;
       target.poisonSpellName = spell.name;
       target.poisonedAtTurn = this.turnNumber;
+      const stackEffects = target.poisonStackEffects || [];
+      const effect = {
+        id: spell.id,
+        name: spell.name,
+        damagePerTick: Math.ceil(1 * damageMultiplier),
+      };
+      stackEffects.push(effect);
+      target.poisonStackEffects = stackEffects;
+      target.subsequentEffects = stackEffects.slice();
+      target.poisonTickDamage = stackEffects.length;
       target.poison = true;
-      const effects = target.subsequentEffects || [];
-      let effect = effects.find((entry) => entry.id === spell.id);
-      if (!effect) {
-        effect = { id: spell.id, name: spell.name, stacks: 1, remaining: 1 };
-        effects.push(effect);
-      } else {
-        effect.stacks++;
-        effect.remaining = effect.stacks;
-      }
-      target.subsequentEffects = effects;
-      target.poisonTickDamage = effect.remaining;
-      return this.damageTarget(target, spell.damage, targetSide);
+      return this.damageTarget(
+        target,
+        Math.ceil(spell.damage * damageMultiplier),
+        targetSide
+      );
     }
-    return this.damageTarget(target, spell.damage, targetSide);
+    return this.damageTarget(
+      target,
+      Math.ceil(spell.damage * damageMultiplier),
+      targetSide
+    );
   }
 
   tickOngoingDamage(target, targetSide) {
-    const effect = (target.subsequentEffects || [])
-      .find((entry) => entry.remaining > 0);
+    const effects = target.subsequentEffects || [];
+    const effect = effects.shift();
     if (!effect) {
       target.poisonTickDamage = 0;
       target.poison = false;
       return 0;
     }
-    const actualDamage = this.damageTarget(target, 1, targetSide);
-    effect.remaining--;
-    target.poisonTickDamage = effect.remaining;
+
+    const actualDamage = this.damageTarget(
+      target,
+      effect.damagePerTick || 1,
+      targetSide
+    );
+    target.subsequentEffects = effects;
+    target.poisonTickDamage = effects.length;
     target.poisonSpellName = effect.name;
     target.poison = this.hasPendingSubsequentDamage(target);
     const targetName = targetSide === "enemy" ? "enemy" : "you";
@@ -285,8 +347,7 @@ class EncounterScreen {
   }
 
   hasPendingSubsequentDamage(target) {
-    return (target.subsequentEffects || [])
-      .some((effect) => effect.remaining > 0);
+    return (target.subsequentEffects || []).length > 0;
   }
 
   damageTarget(target, amount, targetSide) {
@@ -298,9 +359,21 @@ class EncounterScreen {
     return healthBefore - target.HealthBar.currentHealth;
   }
 
-  getEnemySpell() {
-    const spellIndex = Math.floor(this.random() * EncounterScreen.spellBook.length);
-    return EncounterScreen.spellBook[spellIndex];
+  getEnemySpell(tierRoll = this.random(), withinTierRoll = this.random()) {
+    let tier;
+    if (tierRoll < 0.4) {
+      tier = 1;
+    } else if (tierRoll < 0.75) {
+      tier = 2;
+    } else {
+      tier = 3;
+    }
+
+    const tierSpells = EncounterScreen.spellBook.filter(
+      (spell) => (spell.id % 3 === 0 ? 3 : spell.id % 3) === tier
+    );
+    const spellIndex = Math.floor(withinTierRoll * tierSpells.length);
+    return tierSpells[spellIndex];
   }
 
   triggerShake(targetSide) {
@@ -329,7 +402,16 @@ class EncounterScreen {
     this.phase = "finished";
     this.pendingPlayerSpell = null;
     if (result === "won") {
-      this.message = "Victory! The enemy has been defeated.";
+      this.player.addKey();
+      const droppedPotion =
+        this.random() < EncounterScreen.HEALTH_POTION_DROP_CHANCE;
+      if (droppedPotion) {
+        this.player.addHealthPotion();
+        this.player.useHealthPotion();
+      }
+      this.message = droppedPotion
+        ? "Victory! The enemy dropped a key and a health potion."
+        : "Victory! The enemy dropped a key.";
     } else {
       this.coinsLost = Math.ceil(this.player.getCoins() * 0.75);
       this.player.removeCoins(this.coinsLost);
@@ -340,6 +422,10 @@ class EncounterScreen {
 
   showChestReward(coins, totalCoins, coinImage) {
     this.chestReward = { coins, totalCoins, coinImage };
+  }
+
+  showChestLocked() {
+    this.chestLocked = true;
   }
 
   handleClick(x, y) {
@@ -466,6 +552,9 @@ class EncounterScreen {
     textSize(18);
     text("You", 170, 78);
     text("Enemy", this.width - 170, 78);
+    if (this.enemy.isMiniBoss) {
+      text("Mini Boss", this.width - 170, 58);
+    }
     this.player.HealthBar.drawHealth();
     this.enemy.HealthBar.drawHealth();
     pop();
@@ -495,9 +584,10 @@ class EncounterScreen {
       );
     }
 
-    if (this.enemy.image) {
+    const enemySprite = this.getEnemyCombatSprite();
+    if (enemySprite) {
       drawImg(
-        this.enemy.image,
+        enemySprite,
         this.width - 310 + enemyShake.x,
         135 + enemyShake.y,
         150,
@@ -512,6 +602,12 @@ class EncounterScreen {
         150
       );
     }
+  }
+
+  getEnemyCombatSprite() {
+    return this.enemy.isMiniBoss
+      ? this.miniBossImage
+      : this.enemy.image;
   }
 
   drawSpellButtons() {
@@ -551,6 +647,15 @@ class EncounterScreen {
   }
 
   drawChest() {
+    if (this.chestLocked) {
+      fill(255, 242, 210);
+      textSize(22);
+      text("Unable to open without a key", this.width / 2, 330);
+      textSize(16);
+      text("Press E to continue", this.width / 2, 390);
+      return;
+    }
+
     if (this.chestReward) {
       drawImg(this.chestReward.coinImage, this.width / 2 - 35, 145, 70, 70);
       fill(255, 242, 210);
@@ -573,13 +678,13 @@ class EncounterScreen {
 }
 
 EncounterScreen.spellBook = [
-  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "After being lit up, your opponent takes 1 damage from this turn on" },
+  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "After being lit up, your opponent takes 1 damage from this turn on" },
   { id: 2, name: "Fireball", damage: 5, effect: "Does 5 damage once", description: "A fireball hits your opponent and takes 5 damage" },
   { id: 3, name: "Flamethrower", damage: 7, effect: "Does 7 damage once", description: "A constant steam of fire engulfs your opponent, they take 7 damage" },
-  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "Your opponent is traumatized from this turn on, taking 1 damage." },
+  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent is traumatized from this turn on, taking 1 damage." },
   { id: 5, name: "Brain Bash", damage: 5, effect: "Does 5 damage once", description: "Your opponent's brain bashes against its skull and takes 5 damage" },
   { id: 6, name: "Daze", damage: 7, effect: "Does 7 damage once", description: "Your opponent is dazed and it takes a while to come back, they take 7 damage" },
-  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "Your opponent acquires frostbite and takes 1 damage from this turn on" },
+  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent acquires frostbite and takes 1 damage from this turn on" },
   { id: 8, name: "Icicle", damage: 5, effect: "Does 5 damage once", description: "An icicle impales your opponent and takes 5 damage" },
   { id: 9, name: "Ice Storm", damage: 7, effect: "Does 7 damage once", description: "Your opponent is struck by an ice storm and takes 7 damage" },
 ];
@@ -587,6 +692,13 @@ EncounterScreen.spellBook = [
 EncounterScreen.IMPACT_DELAY_FRAMES = 90;
 EncounterScreen.SHAKE_DURATION_FRAMES = 14;
 EncounterScreen.DOT_TICK_DELAY_FRAMES = 10;
+EncounterScreen.ENEMY_TIER_DAMAGE_MULTIPLIERS = {
+  1: 1.5,
+  2: 2,
+  3: 2.5,
+};
+EncounterScreen.ENEMY_DAMAGE_MULTIPLIER_PER_SPELL = 0.25;
+EncounterScreen.HEALTH_POTION_DROP_CHANCE = 0.25;
 
 if (typeof window !== "undefined") {
   window.EncounterScreen = EncounterScreen;

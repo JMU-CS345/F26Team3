@@ -7,9 +7,11 @@ class Enemy {
     this.poisonSpellName = "";
     this.poisonedAtTurn = 0;
     this.subsequentEffects = [];
+    this.poisonStackEffects = [];
+    this.isMiniBoss = false;
     const healthBarWidth = 200;
     this.HealthBar = new HealthBar(
-      100,
+      50,
       width - 100 - healthBarWidth,
       50,
       healthBarWidth,
@@ -25,6 +27,13 @@ class Enemy {
     this.poisonSpellName = "";
     this.poisonedAtTurn = 0;
     this.subsequentEffects = [];
+    this.poisonStackEffects = [];
+  }
+
+  setMiniBoss(isMiniBoss) {
+    this.isMiniBoss = isMiniBoss;
+    this.HealthBar.maxHealth = isMiniBoss ? 75 : 50;
+    this.HealthBar.currentHealth = this.HealthBar.maxHealth;
   }
 }
 
