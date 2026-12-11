@@ -11,7 +11,7 @@ class Enemy {
     this.isMiniBoss = false;
     const healthBarWidth = 200;
     this.HealthBar = new HealthBar(
-      50,
+      100,
       width - 100 - healthBarWidth,
       50,
       healthBarWidth,

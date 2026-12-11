@@ -122,6 +122,7 @@ class Chests {
     }
   }
 
+  // Opens a chest if the player has a key. Returns the coins found, or 0 if it stayed shut.
   open(chest, player) {
     if (
       !this.chests.includes(chest) ||
@@ -136,9 +137,7 @@ class Chests {
     const coinReward = Math.min(2, Math.floor(this.random() * 3)) + 1;
     chest.opened = true;
     chest.coinsDropped = coinReward;
-    if (player) {
-      player.addCoins(coinReward);
-    }
+    player.addCoins(coinReward);
     return coinReward;
   }
 

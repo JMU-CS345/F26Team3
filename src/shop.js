@@ -1,5 +1,5 @@
 class Shop {
-  constructor() {
+  constructor(coin) {
     // exit button rectangle (canvas coordinates)
     this.exitBtn = { x: 880, y: 20, w: 100, h: 40 };
 
@@ -7,6 +7,8 @@ class Shop {
     this.btnSize = 140;
     this.gap = 15;
     this.gridTop = 120;
+
+    this.coin = coin;
 
     // 3x3 grid: row 1 = fire, row 2 = ice, row 3 = mind
     // (images are loaded in sketch.js before the Shop is created)
@@ -47,14 +49,16 @@ drawShop(smiski) {
   textAlign(CENTER, CENTER);
   fill(75, 1, 80);
   textSize(40);
-  text("Wanna buy a potion?", width / 2, 40);
+  text('"Potions give you Power" - POP-Mart', width / 2, 40);
 
   textSize(20);
   text("          5 coins                  10 coins                  15 coins          ", width/2, 80)
 
   textSize(30);
   fill(255, 255, 255);
-  text("Your coins: " + smiski.getCoins(), 100, 80);
+  text(": " + smiski.getCoins(), 100, 80);
+
+  drawImg(this.coin, 0, 30, 100, 100);
 
   // exit button
   const b = this.exitBtn;

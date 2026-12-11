@@ -483,8 +483,8 @@ class EncounterScreen {
     drawImg(this.fightBackground, 0, 0, this.width, this.height);
     push();
     noStroke();
-    fill(18, 14, 30, 200);
-    rect(35, 25, this.width - 70, this.height - 50, 20);
+    // fill(18, 14, 30, 200);
+    // rect(35, 25, this.width - 70, this.height - 50, 20);
     textAlign(CENTER, CENTER);
     fill(255, 242, 210);
     textSize(30);
@@ -544,13 +544,13 @@ class EncounterScreen {
   drawCenteredCombatMessage(message, fontSize = 15) {
     const boxWidth = Math.min(this.width - 100, 800);
     const boxHeight = 60;
-    const left = (this.width - boxWidth) / 2;
-    const top = this.height / 2 - boxHeight / 2 + 55;
+    const left = (this.width - boxWidth) / 2 - 200;
+    const top = this.height / 2 - boxHeight / 2 + 55 - 200;
     push();
     rectMode(CORNER);
     noStroke();
-    fill(18, 14, 30, 220);
-    rect(left, top, boxWidth, boxHeight, 10);
+    // fill(18, 14, 30, 220);
+    // rect(left, top, boxWidth, boxHeight, 10);
     fill(255, 242, 210);
     textAlign(CENTER, CENTER);
     textSize(fontSize);
@@ -573,9 +573,17 @@ class EncounterScreen {
   }
 
   drawCombatants() {
-    const playerSprite = this.player.imgMap.right || this.player.currentImg;
     const playerShake = this.getShakeOffset("player");
     const enemyShake = this.getShakeOffset("enemy");
+
+    // Newer art: one combined image that already shows both fighters
+    if (this.player.fightImg) {
+      drawImg(this.player.fightImg, 100, 120, 800, 480);
+      return;
+    }
+
+    // Fallback: draw the player and enemy sprites separately
+    const playerSprite = this.player.imgMap.right || this.player.currentImg;
     if (playerSprite) {
       const frameWidth = typeof playerSprite.width === "number"
         ? playerSprite.width / this.player.frameCount
@@ -669,14 +677,14 @@ class EncounterScreen {
     }
 
     if (this.chestReward) {
-      drawImg(this.chestReward.coinImage, this.width / 2 - 35, 145, 70, 70);
+      drawImg(this.chestReward.coinImage, this.width / 2 - 300, -55, 600, 600);
       fill(255, 242, 210);
       textSize(22);
       const coinWord = this.chestReward.coins === 1 ? "coin" : "coins";
-      text(`You found ${this.chestReward.coins} ${coinWord}!`, this.width / 2, 260);
+      text(`You found ${this.chestReward.coins} ${coinWord}!`, this.width / 2, 420);
       textSize(18);
-      text(`Total coins: ${this.chestReward.totalCoins}`, this.width / 2, 300);
-      text("Press E to continue", this.width / 2, 380);
+      text(`Total coins: ${this.chestReward.totalCoins}`, this.width / 2, 460);
+      text("Press E to continue", this.width / 2, 500);
       return;
     }
 
@@ -690,13 +698,13 @@ class EncounterScreen {
 }
 
 EncounterScreen.spellBook = [
-  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "After being lit up, your opponent takes 1 damage from this turn on" },
+  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "After being lit up, your opponent takes 1 damage from this turn on" },
   { id: 2, name: "Fireball", damage: 5, effect: "Does 5 damage once", description: "A fireball hits your opponent and takes 5 damage" },
   { id: 3, name: "Flamethrower", damage: 7, effect: "Does 7 damage once", description: "A constant steam of fire engulfs your opponent, they take 7 damage" },
-  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent is traumatized from this turn on, taking 1 damage." },
+  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "Your opponent is traumatized from this turn on, taking 1 damage." },
   { id: 5, name: "Brain Bash", damage: 5, effect: "Does 5 damage once", description: "Your opponent's brain bashes against its skull and takes 5 damage" },
   { id: 6, name: "Daze", damage: 7, effect: "Does 7 damage once", description: "Your opponent is dazed and it takes a while to come back, they take 7 damage" },
-  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent acquires frostbite and takes 1 damage from this turn on" },
+  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage every subsequent turn", description: "Your opponent acquires frostbite and takes 1 damage from this turn on" },
   { id: 8, name: "Icicle", damage: 5, effect: "Does 5 damage once", description: "An icicle impales your opponent and takes 5 damage" },
   { id: 9, name: "Ice Storm", damage: 7, effect: "Does 7 damage once", description: "Your opponent is struck by an ice storm and takes 7 damage" },
 ];
