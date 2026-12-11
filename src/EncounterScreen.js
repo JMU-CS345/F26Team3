@@ -385,8 +385,8 @@ class EncounterScreen {
     drawImg(this.fightBackground, 0, 0, this.width, this.height);
     push();
     noStroke();
-    fill(18, 14, 30, 200);
-    rect(35, 25, this.width - 70, this.height - 50, 20);
+    // fill(18, 14, 30, 200);
+    // rect(35, 25, this.width - 70, this.height - 50, 20);
     textAlign(CENTER, CENTER);
     fill(255, 242, 210);
     textSize(30);
@@ -446,13 +446,13 @@ class EncounterScreen {
   drawCenteredCombatMessage(message, fontSize = 15) {
     const boxWidth = Math.min(this.width - 100, 800);
     const boxHeight = 60;
-    const left = (this.width - boxWidth) / 2;
-    const top = this.height / 2 - boxHeight / 2 + 55;
+    const left = ((this.width - boxWidth) / 2) - 200;
+    const top = (this.height / 2 - boxHeight / 2 + 55) - 200;
     push();
     rectMode(CORNER);
     noStroke();
-    fill(18, 14, 30, 220);
-    rect(left, top, boxWidth, boxHeight, 10);
+    // fill(18, 14, 30, 220);
+    // rect(left, top, boxWidth, boxHeight, 10);
     fill(255, 242, 210);
     textAlign(CENTER, CENTER);
     textSize(fontSize);
@@ -472,7 +472,8 @@ class EncounterScreen {
   }
 
   drawCombatants() {
-    const playerSprite = this.player.imgMap.right || this.player.currentImg;
+    // const playerSprite = this.player.imgMap.right || this.player.currentImg;
+    const playerSprite = this.player.fightImg;
     const playerShake = this.getShakeOffset("player");
     const enemyShake = this.getShakeOffset("enemy");
     if (playerSprite) {
@@ -484,34 +485,34 @@ class EncounterScreen {
         : this.player.h;
       drawImg(
         playerSprite,
-        0,
-        0,
-        frameWidth,
-        frameHeight,
-        160 + playerShake.x,
-        130 + playerShake.y,
-        150,
-        165
+        100,
+        120,
+        800,
+        480
+        // 160 + playerShake.x,
+        // 130 + playerShake.y,
+        // 1000,
+        // 600
       );
     }
 
-    if (this.enemy.image) {
-      drawImg(
-        this.enemy.image,
-        this.width - 310 + enemyShake.x,
-        135 + enemyShake.y,
-        150,
-        150
-      );
-    } else if (this.encounter.image) {
-      drawImg(
-        this.encounter.image,
-        this.width - 310 + enemyShake.x,
-        135 + enemyShake.y,
-        150,
-        150
-      );
-    }
+    // if (this.enemy.image) {
+    //   drawImg(
+    //     this.enemy.image,
+    //     this.width - 310 + enemyShake.x,
+    //     135 + enemyShake.y,
+    //     150,
+    //     150
+    //   );
+    // } else if (this.encounter.image) {
+    //   drawImg(
+    //     this.encounter.image,
+    //     this.width - 310 + enemyShake.x,
+    //     135 + enemyShake.y,
+    //     150,
+    //     150
+    //   );
+    // }
   }
 
   drawSpellButtons() {
@@ -552,14 +553,14 @@ class EncounterScreen {
 
   drawChest() {
     if (this.chestReward) {
-      drawImg(this.chestReward.coinImage, this.width / 2 - 35, 145, 70, 70);
+      drawImg(this.chestReward.coinImage, this.width / 2 - 300, -55, 600, 600);
       fill(255, 242, 210);
       textSize(22);
       const coinWord = this.chestReward.coins === 1 ? "coin" : "coins";
-      text(`You found ${this.chestReward.coins} ${coinWord}!`, this.width / 2, 260);
+      text(`You found ${this.chestReward.coins} ${coinWord}!`, this.width / 2, 420);
       textSize(18);
-      text(`Total coins: ${this.chestReward.totalCoins}`, this.width / 2, 300);
-      text("Press E to continue", this.width / 2, 380);
+      text(`Total coins: ${this.chestReward.totalCoins}`, this.width / 2, 460);
+      text("Press E to continue", this.width / 2, 500);
       return;
     }
 

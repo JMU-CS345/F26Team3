@@ -22,7 +22,13 @@ let icicle;
 let ignite;
 let traumatize;
 let fightScreenImage;
-let coinImage;
+let coin;
+let mindFight;
+let fireFight;
+let iceFight;
+let MindEncounter;
+let FireEncounter;
+let IceEncounter;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -107,8 +113,8 @@ async function setup() {
     createCanvas(canvasWidth, canvasHeight);
 
     backgroundImage = await loadImg('./src/assets/environment/GrassyPlain.png');
-    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-floor.svg');
-    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-wall.svg');
+    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Floor.png');
+    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Walls.png');
 
     dungeon = new RandomDungeon(
       canvasWidth / dungeonTileSize,
@@ -127,7 +133,7 @@ async function setup() {
     enemyImage = await loadImg('./src/assets/sprites/Iksims-Sprite.png');
     chestImage = await loadImg('./src/assets/sprites/Chest.png');
     coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
-    fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+    fightScreenImage = await loadImg('./src/assets/environment/Encounter_Background.png');
 
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
@@ -136,7 +142,7 @@ async function setup() {
     FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
     MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
     flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
-    smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet);
+    smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet, mindFight);
 
     // ENEMY
     evilSmis = new Enemy(enemyImage, canvasWidth);
@@ -156,6 +162,10 @@ async function setup() {
     icicle = await loadImg('./src/assets/shop_sprites/icicle.PNG');
     ignite = await loadImg('./src/assets/shop_sprites/ignite.PNG');
     traumatize = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
+
+    iceFight = await loadImg('./src/assets/sprites/Frost-Iksims.png')
+    mindFight = await loadImg('./src/assets/sprites/Mind-Iksims.png')
+    fireFight = await loadImg('./src/assets/sprites/Fire-Iksims.png')
 
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
@@ -183,7 +193,7 @@ async function setup() {
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
     whichSmiski = new WhichSmiski(traumatize, ignite, frostbite);
-    popMart = new Shop(coinImage); 
+    popMart = new Shop(coinImage);
     secretMessage = new Secret(fireFlower, iceFlower, mindFlower);
 
     ready = true;
@@ -208,6 +218,7 @@ function draw() {
     whichSmiski.drawWhichSmiski();
     whichSmiski.setPotion(smis);
     smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
+    smis.setFightImg(mageSelectScreen.fChoice);
   } else {
     cursor(ARROW);
 
@@ -226,6 +237,7 @@ function draw() {
         smis.update();
         const enemy = dungeonEnemies.checkEncounter(smis);
         if (enemy) {
+          // encounterScreen.open("enemy", enemy, smis, evilSmis);
           encounterScreen.open("enemy", enemy, smis, evilSmis);
         } else {
           const chest = chests.checkEncounter(smis);
@@ -267,7 +279,7 @@ function draw() {
             smis.addCoins(5);
             secretMessage.canAdd = false;
           }
-          
+
         }
       }
     }

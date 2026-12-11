@@ -1,7 +1,7 @@
 class character {
   static #instance = null;
 
-  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}) {
+  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}, fightImg) {
     if (character.#instance) return character.#instance;
     character.#instance = this;
 
@@ -14,6 +14,8 @@ class character {
     this.sheetCols = animConfig.cols ?? 3;
     this.directionOrder = animConfig.directionOrder ?? ["front", "right", "back", "left"];
 
+    this.fightImg = fightImg;
+
     this.frameCount = animConfig.frameCount ?? 3;
     this.frameDelay = animConfig.frameDelay ?? 8;
     this.idleFrame = animConfig.idleFrame ?? 0;
@@ -23,7 +25,7 @@ class character {
     this.frameIndex = this.idleFrame;
     this.frameTimer = 0;
     this.isMoving = false;
-    
+
     // spellbook
     this.inventory = [];
     this.wallet = 0;
@@ -154,24 +156,24 @@ class character {
   setSize(height, width) { this.h = height; this.w = width; }
 
   // ---Spell utils---
- // returns true if the spell was added, false if the player already owns it
-addSpell(spellID) {
-  if (!this.isValidId(spellID)) {
-    throw new Error("addSpell expects an int between 1 and 9");
+  // returns true if the spell was added, false if the player already owns it
+  addSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new Error("addSpell expects an int between 1 and 9");
+    }
+    if (this.inventory.includes(spellID)) return false;
+    this.inventory.push(spellID);
+    return true;
   }
-  if (this.inventory.includes(spellID)) return false;
-  this.inventory.push(spellID);
-  return true;
-}
 
-hasSpell(spellID) {
-  if (!this.isValidId(spellID)) {
-    throw new Error("hasSpell expects an int between 1 and 9");
+  hasSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new Error("hasSpell expects an int between 1 and 9");
+    }
+    return this.inventory.includes(spellID);
   }
-  return this.inventory.includes(spellID);
-}
   // resets player spells to only have the first spell
-  clearSpells() { this.inventory = [this.inventory.slice()];  }
+  clearSpells() { this.inventory = [this.inventory.slice()]; }
   // completely wipes player spells (for death)
   wipeSpells() { this.inventory = []; }
 
@@ -206,5 +208,15 @@ hasSpell(spellID) {
       right >= this.dungeon.width - 1 ||
       bottom >= this.dungeon.height - 1
     );
+  }
+
+  setFightImg(flower) {
+    if (flower === 1) {
+      this.fightImg = mindFight;
+    } else if (flower === 2) {
+      this.fightImg = fireFight;
+    } else {
+      this.fightImg = iceFight;
+    }
   }
 }
