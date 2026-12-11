@@ -1,10 +1,11 @@
 class EncounterScreen {
-  constructor(fightBackground, width, height) {
+  constructor(fightBackground, width, height, images) {
     this.fightBackground = fightBackground;
     this.width = width;
     this.height = height;
     this.kind = null;
     this.encounter = null;
+    this.images = images;
   }
 
   get isOpen() {

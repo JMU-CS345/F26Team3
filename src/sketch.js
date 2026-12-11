@@ -22,6 +22,9 @@ let ignite;
 let traumatize;
 let fightScreenImage;
 let coin;
+let MindEncounter;
+let FireEncounter;
+let IceEncounter;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -105,8 +108,8 @@ async function setup() {
     createCanvas(canvasWidth, canvasHeight);
 
     backgroundImage = await loadImg('./src/assets/environment/GrassyPlain.png');
-    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-floor.svg');
-    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-wall.svg');
+    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Floor.png');
+    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Walls.png');
 
     dungeon = new RandomDungeon(
       canvasWidth / dungeonTileSize,
