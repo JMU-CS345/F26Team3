@@ -13,7 +13,12 @@ class Chests {
       safeStart,
       count,
       occupiedPositions
-    ).map((position) => ({ ...position, image: this.image, opened: false }));
+    ).map((position) => ({
+      ...position,
+      image: this.image,
+      opened: false,
+      coinsDropped: 0,
+    }));
     return this.chests;
   }
 
@@ -103,10 +108,18 @@ class Chests {
     );
   }
 
-  open(chest) {
-    if (this.chests.includes(chest)) {
-      chest.opened = true;
+  open(chest, player) {
+    if (!this.chests.includes(chest) || chest.opened) {
+      return 0;
     }
+
+    const coinReward = Math.min(2, Math.floor(this.random() * 3)) + 1;
+    chest.opened = true;
+    chest.coinsDropped = coinReward;
+    if (player) {
+      player.addCoins(coinReward);
+    }
+    return coinReward;
   }
 
   draw() {

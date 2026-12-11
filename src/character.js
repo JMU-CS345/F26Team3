@@ -30,6 +30,11 @@ class character {
 
     this.HealthBar = new HealthBar(100, 100, 50, 200, 20);
     this.poison = false; // if player casts a spell that does dmg over time this flag is true;
+    this.poisonStacks = 0;
+    this.poisonTickDamage = 0;
+    this.poisonSpellName = "";
+    this.poisonedAtTurn = 0;
+    this.subsequentEffects = [];
     this.setSpriteSheet(spriteSheet);
   }
 
