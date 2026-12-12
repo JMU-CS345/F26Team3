@@ -301,11 +301,11 @@ describe("Enemy combat encounters", function () {
   it("offers three spells and lets the player cast one from the spell book", function () {
     expect(screen.spells.length).toBe(3);
     expect(screen.spells.map(function (spell) { return spell.id; }).sort()).toEqual([1, 2, 3]);
-    expect(enemy.HealthBar.currentHealth).toBe(50);
-    expect(enemy.HealthBar.maxHealth).toBe(50);
+    expect(enemy.HealthBar.currentHealth).toBe(25);
+    expect(enemy.HealthBar.maxHealth).toBe(25);
 
     expect(screen.castSpell(2)).toBeTrue();
-    expect(enemy.HealthBar.currentHealth).toBe(45);
+    expect(enemy.HealthBar.currentHealth).toBe(20);
     expect(screen.message).toBe("You cast Fireball: 5 damage.");
     expect(player.HealthBar.currentHealth).toBe(100);
     expect(screen.phase).toBe("player-impact");
@@ -332,8 +332,8 @@ describe("Enemy combat encounters", function () {
     screen.open("enemy", { image: null, miniBoss: true }, player, enemy);
 
     expect(enemy.isMiniBoss).toBeTrue();
-    expect(enemy.HealthBar.maxHealth).toBe(75);
-    expect(enemy.HealthBar.currentHealth).toBe(75);
+    expect(enemy.HealthBar.maxHealth).toBe(60);
+    expect(enemy.HealthBar.currentHealth).toBe(60);
   });
 
   it("shows a locked chest message when no key is available", function () {
@@ -379,7 +379,7 @@ describe("Enemy combat encounters", function () {
     screen.castSpell(1);
     expect(enemy.poison).toBeTrue();
     expect(enemy.poisonStacks).toBe(1);
-    expect(enemy.HealthBar.currentHealth).toBe(49);
+    expect(enemy.HealthBar.currentHealth).toBe(24);
     expect(player.HealthBar.currentHealth).toBe(100);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
@@ -388,10 +388,10 @@ describe("Enemy combat encounters", function () {
     expect(player.HealthBar.currentHealth).toBe(97);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES);
-    expect(enemy.HealthBar.currentHealth).toBe(41);
+    expect(enemy.HealthBar.currentHealth).toBe(16);
     expect(player.HealthBar.currentHealth).toBe(97);
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
-    expect(enemy.HealthBar.currentHealth).toBe(41);
+    expect(enemy.HealthBar.currentHealth).toBe(16);
     expect(player.HealthBar.currentHealth).toBe(91);
   });
 
@@ -412,7 +412,7 @@ describe("Enemy combat encounters", function () {
         EncounterScreen.SHAKE_DURATION_FRAMES
     );
     expect(screen.turnNumber).toBe(3);
-    expect(enemy.HealthBar.currentHealth).toBe(47);
+    expect(enemy.HealthBar.currentHealth).toBe(22);
     expect(enemy.poisonStacks).toBe(2);
     expect(enemy.poisonTickDamage).toBe(2);
 
@@ -424,7 +424,7 @@ describe("Enemy combat encounters", function () {
     );
     expect(screen.turnNumber).toBe(4);
     expect(enemy.poisonStacks).toBe(3);
-    expect(enemy.HealthBar.currentHealth).toBe(44);
+    expect(enemy.HealthBar.currentHealth).toBe(19);
 
     screen.castSpell(1);
     advanceCombatFrames(
@@ -433,7 +433,7 @@ describe("Enemy combat encounters", function () {
         EncounterScreen.SHAKE_DURATION_FRAMES
     );
     expect(screen.turnNumber).toBe(5);
-    expect(enemy.HealthBar.currentHealth).toBe(40);
+    expect(enemy.HealthBar.currentHealth).toBe(15);
     expect(enemy.poisonStacks).toBe(4);
     expect(enemy.poisonTickDamage).toBe(4);
   });
@@ -441,24 +441,24 @@ describe("Enemy combat encounters", function () {
   it("keeps a fight-long counter and schedules stacked ticks", function () {
     const ignite = EncounterScreen.spellBook[0];
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(49);
+    expect(enemy.HealthBar.currentHealth).toBe(24);
     expect(enemy.poisonStacks).toBe(1);
 
     screen.turnNumber = 2;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(48);
+    expect(enemy.HealthBar.currentHealth).toBe(23);
     expect(enemy.poisonStacks).toBe(2);
     expect(enemy.poisonTickDamage).toBe(2);
 
     screen.turnNumber = 3;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(47);
+    expect(enemy.HealthBar.currentHealth).toBe(22);
     expect(enemy.poisonStacks).toBe(3);
     expect(enemy.poisonTickDamage).toBe(3);
 
     screen.turnNumber = 4;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(46);
+    expect(enemy.HealthBar.currentHealth).toBe(21);
     expect(enemy.poisonStacks).toBe(4);
     expect(enemy.poisonTickDamage).toBe(4);
   });
@@ -610,13 +610,13 @@ describe("Enemy combat encounters", function () {
     advanceCombatFrames(EncounterScreen.SHAKE_DURATION_FRAMES - 1);
     expect(screen.phase).toBe("pending-player-spell");
     expect(screen.pendingPlayerSpell).not.toBeNull();
-    expect(enemy.HealthBar.currentHealth).toBe(50);
+    expect(enemy.HealthBar.currentHealth).toBe(25);
 
     screen.advanceCombat();
 
     expect(screen.pendingPlayerSpell).toBeNull();
     expect(screen.phase).toBe("player-impact");
-    expect(enemy.HealthBar.currentHealth).toBe(45);
+    expect(enemy.HealthBar.currentHealth).toBe(20);
     expect(screen.message).toBe("You cast Fireball: 5 damage.");
   });
 
