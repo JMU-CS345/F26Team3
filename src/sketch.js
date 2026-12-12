@@ -215,7 +215,6 @@ function draw() {
     titleScreen.drawTitleScreen();
   } else if (mageSelectScreen.gardenBoolean) { // Garden
     // reset smiski spawn params
-    console.log(mageSelectScreen.fChoice)
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
