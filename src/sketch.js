@@ -342,8 +342,9 @@ function keyPressed() {
     } else if (!smis.hasKey()) {
       encounterScreen.showChestLocked();
     } else {
-      const coins = chests.open(encounterScreen.encounter, smis);
-      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage);
+      const chest = encounterScreen.encounter;
+      const coins = chests.open(chest, smis);
+      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage, chest.droppedPotion);
     }
     return;
   }

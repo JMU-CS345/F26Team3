@@ -20,6 +20,7 @@ class Chests {
       image: this.image,
       opened: false,
       coinsDropped: 0,
+      droppedPotion: false,
     }));
     return this.chests;
   }
@@ -134,11 +135,31 @@ class Chests {
       return 0;
     }
 
-    const coinReward = Math.min(2, Math.floor(this.random() * 3)) + 1;
+    const range = Chests.MAX_COINS - Chests.MIN_COINS + 1;
+    const coinReward =
+      Chests.MIN_COINS + Math.min(range - 1, Math.floor(this.random() * range));
     chest.opened = true;
     chest.coinsDropped = coinReward;
     player.addCoins(coinReward);
+    chest.droppedPotion = this.rollHealthPotion(player);
     return coinReward;
+  }
+
+  // Some chests also hold a health potion, which is drunk right away.
+  // Returns true if the player got one.
+  rollHealthPotion(player) {
+    if (this.random() >= Chests.HEALTH_POTION_DROP_CHANCE) {
+      return false;
+    }
+    if (
+      typeof player.addHealthPotion !== "function" ||
+      typeof player.useHealthPotion !== "function"
+    ) {
+      return false;
+    }
+    player.addHealthPotion();
+    player.useHealthPotion();
+    return true;
   }
 
   draw() {
@@ -149,6 +170,12 @@ class Chests {
     });
   }
 }
+
+// Each chest holds between MIN_COINS and MAX_COINS coins (inclusive).
+Chests.MIN_COINS = 2;
+Chests.MAX_COINS = 4;
+// Chance (0 to 1) that opening a chest also gives a health potion.
+Chests.HEALTH_POTION_DROP_CHANCE = 0.5;
 
 if (typeof window !== "undefined") {
   window.Chests = Chests;

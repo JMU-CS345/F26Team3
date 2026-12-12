@@ -143,11 +143,10 @@ class EncounterScreen {
     // poison lasts the whole fight, so reload every stack's tick at the start of each round
     this.refillPoisonTicks(this.enemy);
     this.refillPoisonTicks(this.player);
+    // Turn order is always: poison on the enemy ticks, you cast, poison on you ticks
+    // (that part is handled in prepareEnemyTurn), then the enemy casts.
     if (this.hasPendingSubsequentDamage(this.enemy)) {
       this.phase = "enemy-poison-impact";
-      this.phaseFrames = 0;
-    } else if (this.hasPendingSubsequentDamage(this.player)) {
-      this.phase = "player-poison-impact";
       this.phaseFrames = 0;
     } else {
       this.performPlayerSpell();
@@ -371,15 +370,23 @@ class EncounterScreen {
     return healthBefore - target.HealthBar.currentHealth;
   }
 
-  getEnemySpell(tierRoll = this.random(), withinTierRoll = this.random()) {
-    let tier;
-    if (tierRoll < 0.4) {
-      tier = 1;
-    } else if (tierRoll < 0.75) {
-      tier = 2;
-    } else {
-      tier = 3;
+  // Turns a 0-1 roll into a spell tier (1 = low, 2 = mid, 3 = high) using
+  // EncounterScreen.ENEMY_TIER_WEIGHTS. The weights don't have to add up to 100.
+  pickEnemyTier(roll) {
+    const weights = EncounterScreen.ENEMY_TIER_WEIGHTS;
+    const total = weights[1] + weights[2] + weights[3];
+    const target = roll * total;
+    if (target < weights[1]) {
+      return 1;
     }
+    if (target < weights[1] + weights[2]) {
+      return 2;
+    }
+    return 3;
+  }
+
+  getEnemySpell(tierRoll = this.random(), withinTierRoll = this.random()) {
+    const tier = this.pickEnemyTier(tierRoll);
 
     const tierSpells = EncounterScreen.spellBook.filter(
       (spell) => (spell.id % 3 === 0 ? 3 : spell.id % 3) === tier
@@ -415,15 +422,8 @@ class EncounterScreen {
     this.pendingPlayerSpell = null;
     if (result === "won") {
       this.player.addKey();
-      const droppedPotion =
-        this.random() < EncounterScreen.HEALTH_POTION_DROP_CHANCE;
-      if (droppedPotion) {
-        this.player.addHealthPotion();
-        this.player.useHealthPotion();
-      }
-      this.message = droppedPotion
-        ? "Victory! The enemy dropped a key and a health potion."
-        : "Victory! The enemy dropped a key.";
+      // health potions now come from chests (see Chests.HEALTH_POTION_DROP_CHANCE)
+      this.message = "Victory! The enemy dropped a key.";
     } else {
       this.coinsLost = Math.ceil(this.player.getCoins() * 0.75);
       this.player.removeCoins(this.coinsLost);
@@ -432,8 +432,8 @@ class EncounterScreen {
     }
   }
 
-  showChestReward(coins, totalCoins, coinImage) {
-    this.chestReward = { coins, totalCoins, coinImage };
+  showChestReward(coins, totalCoins, coinImage, healed = false) {
+    this.chestReward = { coins, totalCoins, coinImage, healed };
   }
 
   showChestLocked() {
@@ -684,7 +684,10 @@ class EncounterScreen {
       text(`You found ${this.chestReward.coins} ${coinWord}!`, this.width / 2, 420);
       textSize(18);
       text(`Total coins: ${this.chestReward.totalCoins}`, this.width / 2, 460);
-      text("Press E to continue", this.width / 2, 500);
+      if (this.chestReward.healed) {
+        text("You found a health potion and healed up!", this.width / 2, 490);
+      }
+      text("Press E to continue", this.width / 2, this.chestReward.healed ? 525 : 500);
       return;
     }
 
@@ -718,7 +721,9 @@ EncounterScreen.ENEMY_TIER_DAMAGE_MULTIPLIERS = {
   3: 2.5,
 };
 EncounterScreen.ENEMY_DAMAGE_MULTIPLIER_PER_SPELL = 0.25;
-EncounterScreen.HEALTH_POTION_DROP_CHANCE = 0.25;
+// Chance (out of the total) that the enemy casts a low, mid or high tier spell.
+// Low = the 5 coin spells, mid = the 10 coin spells, high = the 15 coin spells.
+EncounterScreen.ENEMY_TIER_WEIGHTS = { 1: 50, 2: 30, 3: 20 };
 
 if (typeof window !== "undefined") {
   window.EncounterScreen = EncounterScreen;

@@ -19,12 +19,12 @@ describe("Dungeon encounters", function () {
     spawned.forEach(function (enemy) {
       expect(
         Math.abs(enemy.tileX - safeStart.x) +
-          Math.abs(enemy.tileY - safeStart.y)
+        Math.abs(enemy.tileY - safeStart.y)
       ).toBeGreaterThanOrEqual(6);
     });
     expect(
       Math.abs(spawned[0].tileX - spawned[1].tileX) >= 5 ||
-        Math.abs(spawned[0].tileY - spawned[1].tileY) >= 5
+      Math.abs(spawned[0].tileY - spawned[1].tileY) >= 5
     ).toBeTrue();
 
     const player = {
@@ -73,7 +73,7 @@ describe("Dungeon encounters", function () {
     spawned.forEach(function (chest) {
       expect(
         Math.abs(chest.tileX - occupied[0].tileX) >= 5 ||
-          Math.abs(chest.tileY - occupied[0].tileY) >= 5
+        Math.abs(chest.tileY - occupied[0].tileY) >= 5
       ).toBeTrue();
     });
 
@@ -100,14 +100,14 @@ describe("Dungeon encounters", function () {
     expect(chests.checkEncounter(player)).toBe(spawned[0]);
     expect(chests.open(spawned[0], player)).toBe(0);
     player.keys = 1;
-    expect(chests.open(spawned[0], player)).toBe(1);
-    expect(player.coins).toBe(1);
+    expect(chests.open(spawned[0], player)).toBe(2);
+    expect(player.coins).toBe(2);
     expect(chests.open(spawned[0], player)).toBe(0);
-    expect(player.coins).toBe(1);
+    expect(player.coins).toBe(2);
     expect(chests.checkEncounter(player)).toBeNull();
   });
 
-  it("drops between one and three coins when a chest is opened", function () {
+  it("drops between two and four coins when a chest is opened", function () {
     const rewards = [0, 0.5, 0.99].map(function (randomValue) {
       const chests = new Chests({}, function () {
         return randomValue;
@@ -134,8 +134,8 @@ describe("Dungeon encounters", function () {
       return { reward, coins: player.coins };
     });
 
-    expect(rewards.map(function (entry) { return entry.reward; })).toEqual([1, 2, 3]);
-    expect(rewards.map(function (entry) { return entry.coins; })).toEqual([1, 2, 3]);
+    expect(rewards.map(function (entry) { return entry.reward; })).toEqual([2, 3, 4]);
+    expect(rewards.map(function (entry) { return entry.coins; })).toEqual([2, 3, 4]);
   });
 
   it("keeps the full enemy and chest sprites on floor tiles", function () {
@@ -180,6 +180,7 @@ describe("Enemy combat encounters", function () {
   let screen;
   let player;
   let enemy;
+  let startHealth; // the enemy's full health this fight, so tests don't depend on balance
   let miniBossImage;
   let previousMageSelectScreen;
 
@@ -236,6 +237,7 @@ describe("Enemy combat encounters", function () {
       return 0;
     }, miniBossImage);
     screen.open("enemy", { image: null }, player, enemy);
+    startHealth = enemy.HealthBar.maxHealth;
   });
 
   afterEach(function () {
@@ -289,6 +291,7 @@ describe("Enemy combat encounters", function () {
       });
     }
 
+    // The message box was moved 200px up and left to fit the newer fight art
     expect(textCalls[0]).toEqual([
       "Ignite tick: 2 damage to enemy.",
       -90,
@@ -301,11 +304,10 @@ describe("Enemy combat encounters", function () {
   it("offers three spells and lets the player cast one from the spell book", function () {
     expect(screen.spells.length).toBe(3);
     expect(screen.spells.map(function (spell) { return spell.id; }).sort()).toEqual([1, 2, 3]);
-    expect(enemy.HealthBar.currentHealth).toBe(25);
-    expect(enemy.HealthBar.maxHealth).toBe(25);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth);
 
     expect(screen.castSpell(2)).toBeTrue();
-    expect(enemy.HealthBar.currentHealth).toBe(20);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 5);
     expect(screen.message).toBe("You cast Fireball: 5 damage.");
     expect(player.HealthBar.currentHealth).toBe(100);
     expect(screen.phase).toBe("player-impact");
@@ -328,12 +330,12 @@ describe("Enemy combat encounters", function () {
     );
   });
 
-  it("opens a mini boss encounter with 50 health", function () {
+  it("opens a mini boss encounter with more health than a normal enemy", function () {
     screen.open("enemy", { image: null, miniBoss: true }, player, enemy);
 
     expect(enemy.isMiniBoss).toBeTrue();
-    expect(enemy.HealthBar.maxHealth).toBe(50);
-    expect(enemy.HealthBar.currentHealth).toBe(50);
+    expect(enemy.HealthBar.maxHealth).toBeGreaterThan(startHealth);
+    expect(enemy.HealthBar.currentHealth).toBe(enemy.HealthBar.maxHealth);
   });
 
   it("shows a locked chest message when no key is available", function () {
@@ -379,7 +381,7 @@ describe("Enemy combat encounters", function () {
     screen.castSpell(1);
     expect(enemy.poison).toBeTrue();
     expect(enemy.poisonStacks).toBe(1);
-    expect(enemy.HealthBar.currentHealth).toBe(24);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 1);
     expect(player.HealthBar.currentHealth).toBe(100);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
@@ -388,10 +390,10 @@ describe("Enemy combat encounters", function () {
     expect(player.HealthBar.currentHealth).toBe(97);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES);
-    expect(enemy.HealthBar.currentHealth).toBe(16);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 9);
     expect(player.HealthBar.currentHealth).toBe(97);
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
-    expect(enemy.HealthBar.currentHealth).toBe(16);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 9);
     expect(player.HealthBar.currentHealth).toBe(91);
   });
 
@@ -412,7 +414,7 @@ describe("Enemy combat encounters", function () {
         EncounterScreen.SHAKE_DURATION_FRAMES
     );
     expect(screen.turnNumber).toBe(3);
-    expect(enemy.HealthBar.currentHealth).toBe(22);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 3);
     expect(enemy.poisonStacks).toBe(2);
     expect(enemy.poisonTickDamage).toBe(2);
 
@@ -424,7 +426,7 @@ describe("Enemy combat encounters", function () {
     );
     expect(screen.turnNumber).toBe(4);
     expect(enemy.poisonStacks).toBe(3);
-    expect(enemy.HealthBar.currentHealth).toBe(19);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 6);
 
     screen.castSpell(1);
     advanceCombatFrames(
@@ -433,7 +435,7 @@ describe("Enemy combat encounters", function () {
         EncounterScreen.SHAKE_DURATION_FRAMES
     );
     expect(screen.turnNumber).toBe(5);
-    expect(enemy.HealthBar.currentHealth).toBe(15);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 10);
     expect(enemy.poisonStacks).toBe(4);
     expect(enemy.poisonTickDamage).toBe(4);
   });
@@ -441,24 +443,24 @@ describe("Enemy combat encounters", function () {
   it("keeps a fight-long counter and schedules stacked ticks", function () {
     const ignite = EncounterScreen.spellBook[0];
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(24);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 1);
     expect(enemy.poisonStacks).toBe(1);
 
     screen.turnNumber = 2;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(23);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 2);
     expect(enemy.poisonStacks).toBe(2);
     expect(enemy.poisonTickDamage).toBe(2);
 
     screen.turnNumber = 3;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(22);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 3);
     expect(enemy.poisonStacks).toBe(3);
     expect(enemy.poisonTickDamage).toBe(3);
 
     screen.turnNumber = 4;
     screen.applySpell(ignite, enemy, "enemy");
-    expect(enemy.HealthBar.currentHealth).toBe(21);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 4);
     expect(enemy.poisonStacks).toBe(4);
     expect(enemy.poisonTickDamage).toBe(4);
   });
@@ -537,7 +539,7 @@ describe("Enemy combat encounters", function () {
       player.subsequentEffects = [];
       player.poisonStackEffects = [];
       const tier = spell.id % 3 === 0 ? 3 : spell.id % 3;
-      const tierRoll = tier === 1 ? 0.2 : tier === 2 ? 0.5 : 0.8;
+      const tierRoll = tier === 1 ? 0.25 : tier === 2 ? 0.65 : 0.9;
       const withinTierRoll = Math.floor((spell.id - 1) / 3) / 3;
       const rolls = [tierRoll, withinTierRoll];
       screen.random = function () {
@@ -581,9 +583,32 @@ describe("Enemy combat encounters", function () {
   });
 
   it("weights enemy spell tiers toward low spells", function () {
-    expect(screen.getEnemySpell(0.39, 0).id).toBe(1);
-    expect(screen.getEnemySpell(0.4, 0).id).toBe(2);
-    expect(screen.getEnemySpell(0.75, 0).id).toBe(3);
+    expect(screen.getEnemySpell(0.49, 0).id).toBe(1);
+    expect(screen.getEnemySpell(0.5, 0).id).toBe(2);
+    expect(screen.getEnemySpell(0.79, 0).id).toBe(2);
+    expect(screen.getEnemySpell(0.8, 0).id).toBe(3);
+  });
+
+  it("picks low, mid and high tier spells 50%, 30% and 20% of the time", function () {
+    const counts = { 1: 0, 2: 0, 3: 0 };
+    for (let step = 0; step < 200; step++) {
+      // sample the middle of 200 equal slices so no roll lands exactly on a boundary
+      counts[screen.pickEnemyTier((step + 0.5) / 200)]++;
+    }
+    expect(counts).toEqual({ 1: 100, 2: 60, 3: 40 });
+  });
+
+  it("follows whatever tier weights are configured", function () {
+    const original = EncounterScreen.ENEMY_TIER_WEIGHTS;
+    EncounterScreen.ENEMY_TIER_WEIGHTS = { 1: 40, 2: 30, 3: 20 }; // adds up to 90, not 100
+    try {
+      expect(screen.pickEnemyTier(0.44)).toBe(1); // 40 of 90 is about 0.444
+      expect(screen.pickEnemyTier(0.45)).toBe(2);
+      expect(screen.pickEnemyTier(0.77)).toBe(2); // 70 of 90 is about 0.778
+      expect(screen.pickEnemyTier(0.78)).toBe(3);
+    } finally {
+      EncounterScreen.ENEMY_TIER_WEIGHTS = original;
+    }
   });
 
   it("makes a single tick spell unable to outlast enemy damage", function () {
@@ -610,13 +635,13 @@ describe("Enemy combat encounters", function () {
     advanceCombatFrames(EncounterScreen.SHAKE_DURATION_FRAMES - 1);
     expect(screen.phase).toBe("pending-player-spell");
     expect(screen.pendingPlayerSpell).not.toBeNull();
-    expect(enemy.HealthBar.currentHealth).toBe(25);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth);
 
     screen.advanceCombat();
 
     expect(screen.pendingPlayerSpell).toBeNull();
     expect(screen.phase).toBe("player-impact");
-    expect(enemy.HealthBar.currentHealth).toBe(20);
+    expect(enemy.HealthBar.currentHealth).toBe(startHealth - 5);
     expect(screen.message).toBe("You cast Fireball: 5 damage.");
   });
 
@@ -626,7 +651,6 @@ describe("Enemy combat encounters", function () {
     screen.turnNumber = 2;
     screen.applySpell(frostbite, player, "player");
 
-    expect(player.poisonStacks).toBe(2);
     expect(player.HealthBar.currentHealth).toBe(98);
     expect(player.poisonStacks).toBe(2);
     expect(player.poisonTickDamage).toBe(2);
@@ -663,7 +687,8 @@ describe("Enemy combat encounters", function () {
   });
 
   it("ends the fight immediately when a spell defeats the enemy", function () {
-    enemy.HealthBar.damage(93);
+    // leave the enemy with exactly 7 health, which Flamethrower finishes
+    enemy.HealthBar.damage(enemy.HealthBar.currentHealth - 7);
 
     expect(screen.castSpell(3)).toBeTrue();
     expect(screen.result).toBe("won");
@@ -671,32 +696,28 @@ describe("Enemy combat encounters", function () {
     expect(screen.castSpell(2)).toBeFalse();
   });
 
-  it("drops a key and a chance-based health potion on victory", function () {
-    player.HealthBar.maxHealth = 101;
+  it("drops a key but never a health potion on victory", function () {
     player.HealthBar.currentHealth = 20;
     screen.random = function () {
-      return 0.1;
+      return 0; // the lowest roll, which would have been a potion drop before
     };
 
     screen.finish("won");
 
     expect(player.keys).toBe(1);
     expect(player.healthPotions).toBe(0);
-    expect(player.HealthBar.currentHealth).toBe(101);
-    expect(screen.message).toBe(
-      "Victory! The enemy dropped a key and a health potion."
-    );
+    expect(player.HealthBar.currentHealth).toBe(20);
+    expect(screen.message).toBe("Victory! The enemy dropped a key.");
   });
 
-  it("drops only a key when the health potion chance misses", function () {
-    screen.random = function () {
-      return 0.9;
-    };
+  it("remembers whether a chest also gave a health potion", function () {
+    screen.open("chest", { image: null }, player, enemy);
 
-    screen.finish("won");
+    screen.showChestReward(3, 8, null);
+    expect(screen.chestReward.healed).toBeFalse();
 
-    expect(player.keys).toBe(1);
-    expect(player.healthPotions).toBe(0);
-    expect(screen.message).toBe("Victory! The enemy dropped a key.");
+    screen.showChestReward(3, 8, null, true);
+    expect(screen.chestReward.healed).toBeTrue();
+    expect(screen.chestReward.coins).toBe(3);
   });
 });
