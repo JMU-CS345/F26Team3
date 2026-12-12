@@ -11,6 +11,7 @@ let dungeonFloorImage;
 let dungeonWallImage;
 let dungeonImageCache;
 let enemyImage;
+let enemyPlaceholderImage;
 let chestImage;
 let brainBash;
 let daze;
@@ -22,6 +23,7 @@ let icicle;
 let ignite;
 let traumatize;
 let fightScreenImage;
+let coinImage;
 let coin;
 let mindFight;
 let fireFight;
@@ -131,9 +133,10 @@ async function setup() {
 
     smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
     enemyImage = await loadImg('./src/assets/sprites/Iksims-Sprite.png');
+    enemyPlaceholderImage = await loadImg('./src/assets/placeholders/enemy.svg');
     chestImage = await loadImg('./src/assets/sprites/Chest.png');
     coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
-    fightScreenImage = await loadImg('./src/assets/environment/Encounter_Background.png');
+    fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
 
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
@@ -142,7 +145,8 @@ async function setup() {
     FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
     MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
     flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
-    smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet, mindFight);
+    // the fight image is set later by smis.setFightImg(), once a mage is chosen
+    smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet);
 
     // ENEMY
     evilSmis = new Enemy(enemyImage, canvasWidth);
@@ -163,10 +167,10 @@ async function setup() {
     ignite = await loadImg('./src/assets/shop_sprites/ignite.PNG');
     traumatize = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
 
-    iceFight = await loadImg('./src/assets/sprites/Frost-Iksims.png')
-    mindFight = await loadImg('./src/assets/sprites/Mind-Iksims.png')
-    fireFight = await loadImg('./src/assets/sprites/Fire-Iksims.png')
-
+    // FIGHT SCREEN ART (one combined image per mage)
+    iceFight = await loadImg('./src/assets/sprites/Frost-Iksims.png');
+    mindFight = await loadImg('./src/assets/sprites/Mind-Iksims.png');
+    fireFight = await loadImg('./src/assets/sprites/Fire-Iksims.png');
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
     const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
@@ -186,7 +190,9 @@ async function setup() {
         7: frostbite,
         8: icicle,
         9: iceStorm,
-      }
+      },
+      Math.random,
+      enemyPlaceholderImage
     );
 
     overWorld = new OverWorld(backgroundImage, caveImage, shopImage, coinImage);
@@ -237,7 +243,6 @@ function draw() {
         smis.update();
         const enemy = dungeonEnemies.checkEncounter(smis);
         if (enemy) {
-          // encounterScreen.open("enemy", enemy, smis, evilSmis);
           encounterScreen.open("enemy", enemy, smis, evilSmis);
         } else {
           const chest = chests.checkEncounter(smis);
@@ -267,7 +272,7 @@ function draw() {
         // reset smiski spawn params
         hasSpawned = false;
         smis.update();
-        // CAVE and SHOP triggers
+        // CAVE, SHOP and SECRET triggers
         if (overWorld.inCave(smis)) {
           enterCave();
         } else if (overWorld.shopping(smis)) {
@@ -279,7 +284,6 @@ function draw() {
             smis.addCoins(5);
             secretMessage.canAdd = false;
           }
-
         }
       }
     }
@@ -322,6 +326,30 @@ function keyPressed() {
     return;
   }
 
+  // CHEST: E opens it, shows "no key", or closes the result screen
+  if (
+    encounterScreen &&
+    encounterScreen.isOpen &&
+    encounterScreen.kind === "chest" &&
+    (keyCode === 69 || key === "e" || key === "E")
+  ) {
+    if (encounterScreen.chestLocked || encounterScreen.chestReward) {
+      const chest = encounterScreen.encounter;
+      encounterScreen.close();
+      chests.dismiss(chest); // don't re-trigger until the player walks off it
+      showDungeon = true;
+      smis.setDungeon(dungeon, dungeonTileSize);
+    } else if (!smis.hasKey()) {
+      encounterScreen.showChestLocked();
+    } else {
+      const chest = encounterScreen.encounter;
+      const coins = chests.open(chest, smis);
+      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage, chest.droppedPotion);
+    }
+    return;
+  }
+
+  // ENEMY: 1-3 cast a spell, E leaves once the fight is over
   if (encounterScreen && encounterScreen.isOpen && encounterScreen.kind === "enemy") {
     if (key === "1" || key === "2" || key === "3") {
       encounterScreen.castSpellAt(Number(key) - 1);
@@ -339,20 +367,6 @@ function keyPressed() {
         showDungeon = false;
       }
       return;
-    }
-  }
-
-  if (
-    encounterScreen &&
-    encounterScreen.isOpen &&
-    encounterScreen.kind === "chest" &&
-    (key === "e" || key === "E")
-  ) {
-    if (encounterScreen.chestReward) {
-      encounterScreen.close();
-    } else {
-      const coins = chests.open(encounterScreen.encounter, smis);
-      encounterScreen.showChestReward(coins, smis.getCoins(), coinImage);
     }
   }
 }
