@@ -29,6 +29,8 @@ class character {
     // spellbook
     this.inventory = [];
     this.wallet = 0;
+    this.keys = 0;
+    this.healthPotions = 0;
 
     this.HealthBar = new HealthBar(100, 100, 50, 200, 20);
     this.poison = false; // if player casts a spell that does dmg over time this flag is true;
@@ -37,6 +39,7 @@ class character {
     this.poisonSpellName = "";
     this.poisonedAtTurn = 0;
     this.subsequentEffects = [];
+    this.poisonStackEffects = [];
     this.setSpriteSheet(spriteSheet);
   }
 
@@ -185,6 +188,21 @@ class character {
   removeCoins(val) { this.wallet -= val; }
   setCoins(val) { this.wallet = val; } // is this type safe?
   getCoins() { return this.wallet; }
+  addKey() { this.keys++; }
+  hasKey() { return this.keys > 0; }
+  useKey() {
+    if (!this.hasKey()) return false;
+    this.keys--;
+    return true;
+  }
+  addHealthPotion() { this.healthPotions++; }
+  useHealthPotion() {
+    if (this.healthPotions <= 0) return 0;
+    this.healthPotions--;
+    const healAmount = Math.ceil(this.HealthBar.maxHealth * 0.8);
+    this.HealthBar.heal(healAmount);
+    return healAmount;
+  }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
