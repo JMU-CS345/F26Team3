@@ -3,6 +3,7 @@ let overWorld;
 let playerHealth;
 let smis;
 let popMart;
+let secretMessage;
 let inShop = false; // SHOP
 let ready = false;  // set true at the end of setup()
 let dungeon;
@@ -23,6 +24,13 @@ let ignite;
 let traumatize;
 let fightScreenImage;
 let coinImage;
+let coin;
+let mindFight;
+let fireFight;
+let iceFight;
+let MindEncounter;
+let FireEncounter;
+let IceEncounter;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -107,8 +115,8 @@ async function setup() {
     createCanvas(canvasWidth, canvasHeight);
 
     backgroundImage = await loadImg('./src/assets/environment/GrassyPlain.png');
-    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-floor.svg');
-    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/dungeon-wall.svg');
+    dungeonFloorImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Floor.png');
+    dungeonWallImage = await loadImg('./src/assets/DunegonWallsAndFloors/Cave-Walls.png');
 
     dungeon = new RandomDungeon(
       canvasWidth / dungeonTileSize,
@@ -137,6 +145,7 @@ async function setup() {
     FrostSmisSheet = await loadImg('./src/assets/sprites/Frost-Smiski-Walk.png');
     MindSmisSheet = await loadImg('./src/assets/sprites/Mind-Smiski-Walk.png');
     flowerMap = { 1: MindSmisSheet, 2: FireSmisSheet, 3: FrostSmisSheet };
+    // the fight image is set later by smis.setFightImg(), once a mage is chosen
     smis = new character(450, 550, characterSize * 0.85, characterSize, smisSpeed, greySmisSheet);
 
     // ENEMY
@@ -158,6 +167,10 @@ async function setup() {
     ignite = await loadImg('./src/assets/shop_sprites/ignite.PNG');
     traumatize = await loadImg('./src/assets/shop_sprites/traumatize.PNG');
 
+    // FIGHT SCREEN ART (one combined image per mage)
+    iceFight = await loadImg('./src/assets/sprites/Frost-Iksims.png');
+    mindFight = await loadImg('./src/assets/sprites/Mind-Iksims.png');
+    fireFight = await loadImg('./src/assets/sprites/Fire-Iksims.png');
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
     const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
@@ -182,11 +195,12 @@ async function setup() {
       enemyPlaceholderImage
     );
 
-    overWorld = new OverWorld(backgroundImage, caveImage, shopImage);
+    overWorld = new OverWorld(backgroundImage, caveImage, shopImage, coinImage);
     titleScreen = new TitleScreen(fireFlower, iceFlower, mindFlower);
     mageSelectScreen = new MageSelectScreen(smiskiGarden, smis);
     whichSmiski = new WhichSmiski(traumatize, ignite, frostbite);
-    popMart = new Shop(); // SHOP: class in shop.js must be named Shop
+    popMart = new Shop(coinImage);
+    secretMessage = new Secret(fireFlower, iceFlower, mindFlower);
 
     ready = true;
   } catch (e) {
@@ -204,14 +218,13 @@ function draw() {
     hasSpawned = false;
     mageSelectScreen.drawSmiskiGarden();
     smis.update();
-    // For testing
-    // smis.setCoins(60);
     smis.drawCharacter();
   } else if (whichSmiski.selectedSmiski) { // Smiski selection
     whichSmiski.setFlower(mageSelectScreen.fChoice);
     whichSmiski.drawWhichSmiski();
     whichSmiski.setPotion(smis);
     smis.setSpriteSheet(flowerMap[mageSelectScreen.fChoice]);
+    smis.setFightImg(mageSelectScreen.fChoice);
   } else {
     cursor(ARROW);
 
@@ -259,11 +272,18 @@ function draw() {
         // reset smiski spawn params
         hasSpawned = false;
         smis.update();
-        // CAVE and SHOP triggers
+        // CAVE, SHOP and SECRET triggers
         if (overWorld.inCave(smis)) {
           enterCave();
         } else if (overWorld.shopping(smis)) {
           inShop = true;
+        } else if (overWorld.foundSecret(smis)) {
+          secretMessage.drawSecretMessage();
+          secretMessage.drawFlowers();
+          if (secretMessage.canAdd) {
+            smis.addCoins(5);
+            secretMessage.canAdd = false;
+          }
         }
       }
     }
@@ -306,6 +326,7 @@ function keyPressed() {
     return;
   }
 
+  // CHEST: E opens it, shows "no key", or closes the result screen
   if (
     encounterScreen &&
     encounterScreen.isOpen &&
@@ -315,7 +336,7 @@ function keyPressed() {
     if (encounterScreen.chestLocked || encounterScreen.chestReward) {
       const chest = encounterScreen.encounter;
       encounterScreen.close();
-      chests.dismiss(chest);
+      chests.dismiss(chest); // don't re-trigger until the player walks off it
       showDungeon = true;
       smis.setDungeon(dungeon, dungeonTileSize);
     } else if (!smis.hasKey()) {
@@ -327,6 +348,7 @@ function keyPressed() {
     return;
   }
 
+  // ENEMY: 1-3 cast a spell, E leaves once the fight is over
   if (encounterScreen && encounterScreen.isOpen && encounterScreen.kind === "enemy") {
     if (key === "1" || key === "2" || key === "3") {
       encounterScreen.castSpellAt(Number(key) - 1);
@@ -346,5 +368,4 @@ function keyPressed() {
       return;
     }
   }
-
 }
