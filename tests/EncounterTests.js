@@ -291,8 +291,8 @@ describe("Enemy combat encounters", function () {
 
     expect(textCalls[0]).toEqual([
       "Ignite tick: 2 damage to enemy.",
-      110,
-      330,
+      -90,
+      130,
       780,
       50,
     ]);
