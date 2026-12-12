@@ -13,7 +13,8 @@ class MageSelectScreen {
 
     drawSmiskiGarden() {
         push();
-        drawImg(this.img, 0, 0, 1000, 600);
+        // drawImg(this.img, 0, 0, 1000, 600);
+        this.changeBackground();
         fill(255, 255, 230)
         textFont('Georgia')
         textAlign(CENTER, CENTER)
@@ -62,9 +63,23 @@ class MageSelectScreen {
         }
     }
 
+    changeBackground() {
+        if (this.whichZone(this.smiski.getPos().x, this.smiski.getPos().y) === 4) {
+            if (this.fChoice === 1) {
+                drawImg(smiskiGardenMind, 0, 0, 1000, 600);
+            } else if (this.fChoice === 2) {
+                drawImg(smiskiGardenFire, 0, 0, 1000, 600);
+            } else if (this.fChoice === 3) {
+                drawImg(smiskiGardenFrost, 0, 0, 1000, 600);
+            } else { drawImg(this.img, 0, 0, 1000, 600); }
+        } else {
+            drawImg(this.img, 0, 0, 1000, 600);
+        }
+    }
 
     message() {
         let zone = this.whichZone(this.smiski.getPos().x, this.smiski.getPos().y);
+        console.log(zone);
         if (zone === 1) {
             return "Smiski is feeling Philosophical\n Press E to select";
         }
@@ -76,6 +91,7 @@ class MageSelectScreen {
         }
         else if (zone === 4) {
             if (this.flower === 0) {
+                this.changeBackground();
                 return "Press E to select a flower\nThen come back to the pond"
             }
             else {

@@ -40,6 +40,9 @@ const dungeonExitCount = 1;
 let titleScreen;
 let mageSelectScreen;
 let smiskiGarden;
+let smiskiGardenFire;
+let smiskiGardenFrost;
+let smiskiGardenMind;
 let whichSmiski;
 let dungeonEnemies;
 let chests;
@@ -130,6 +133,9 @@ async function setup() {
     shopImage = await loadImg('./src/assets/environment/Shop.png');
 
     smiskiGarden = await loadImg('./src/assets/environment/Smiski-Garden.png');
+    smiskiGardenFire = await loadImg('./src/assets/environment/Smiski-Garden-Fire.png');
+    smiskiGardenFrost = await loadImg('./src/assets/environment/Smiski-Garden-Ice.png');
+    smiskiGardenMind = await loadImg('./src/assets/environment/Smiski-Garden-Mind.png');
     enemyImage = await loadImg('./src/assets/sprites/Iksims-Sprite.png');
     chestImage = await loadImg('./src/assets/sprites/Chest.png');
     coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
