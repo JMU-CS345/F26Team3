@@ -328,12 +328,12 @@ describe("Enemy combat encounters", function () {
     );
   });
 
-  it("opens a mini boss encounter with 75 health", function () {
+  it("opens a mini boss encounter with 50 health", function () {
     screen.open("enemy", { image: null, miniBoss: true }, player, enemy);
 
     expect(enemy.isMiniBoss).toBeTrue();
-    expect(enemy.HealthBar.maxHealth).toBe(60);
-    expect(enemy.HealthBar.currentHealth).toBe(60);
+    expect(enemy.HealthBar.maxHealth).toBe(50);
+    expect(enemy.HealthBar.currentHealth).toBe(50);
   });
 
   it("shows a locked chest message when no key is available", function () {
