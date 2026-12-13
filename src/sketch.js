@@ -31,6 +31,9 @@ let iceFight;
 let MindEncounter;
 let FireEncounter;
 let IceEncounter;
+let mindMB;
+let iceMB;
+let fireMB;
 let showDungeon = true;
 const canvasWidth = 1000;
 const canvasHeight = 600;
@@ -177,6 +180,10 @@ async function setup() {
     iceFight = await loadImg('./src/assets/sprites/Frost-Iksims.png');
     mindFight = await loadImg('./src/assets/sprites/Mind-Iksims.png');
     fireFight = await loadImg('./src/assets/sprites/Fire-Iksims.png');
+
+    mindMB = await loadImg('./src/assets/sprites/Mind-MB.png');
+    iceMB = await loadImg('./src/assets/sprites/Ice-MB.png');
+    fireMB = await loadImg('./src/assets/sprites/Fire-MB.png');
 
     dungeonEnemies = new DungeonEnemies(enemyImage);
     const enemySpawns = dungeonEnemies.spawn(dungeon, dungeonTileSize, safeStart);
