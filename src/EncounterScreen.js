@@ -667,15 +667,15 @@ class EncounterScreen {
 }
 
 EncounterScreen.spellBook = [
-  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "After being lit up, your opponent takes 1 damage from this turn on" },
-  { id: 2, name: "Fireball", damage: 5, effect: "Does 5 damage once", description: "A fireball hits your opponent and takes 5 damage" },
-  { id: 3, name: "Flamethrower", damage: 7, effect: "Does 7 damage once", description: "A constant steam of fire engulfs your opponent, they take 7 damage" },
-  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent is traumatized from this turn on, taking 1 damage." },
-  { id: 5, name: "Brain Bash", damage: 5, effect: "Does 5 damage once", description: "Your opponent's brain bashes against its skull and takes 5 damage" },
-  { id: 6, name: "Daze", damage: 7, effect: "Does 7 damage once", description: "Your opponent is dazed and it takes a while to come back, they take 7 damage" },
-  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "Your opponent acquires frostbite and takes 1 damage from this turn on" },
-  { id: 8, name: "Icicle", damage: 5, effect: "Does 5 damage once", description: "An icicle impales your opponent and takes 5 damage" },
-  { id: 9, name: "Ice Storm", damage: 7, effect: "Does 7 damage once", description: "Your opponent is struck by an ice storm and takes 7 damage" },
+  { id: 1, name: "Ignite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "After being lit up, the Iksims takes 1 damage from this turn on" },
+  { id: 2, name: "Fireball", damage: 5, effect: "Does 5 damage once", description: "A fireball hits the Iksims and it takes 5 damage" },
+  { id: 3, name: "Flamethrower", damage: 7, effect: "Does 7 damage once", description: "A constant steam of fire engulfs the Iksims, it takes 7 damage" },
+  { id: 4, name: "Traumatize", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "The Iksims is traumatized from this turn on, taking 1 damage." },
+  { id: 5, name: "Brain Bash", damage: 5, effect: "Does 5 damage once", description: "The Iksims's brain bashes against its skull and it takes 5 damage" },
+  { id: 6, name: "Daze", damage: 7, effect: "Does 7 damage once", description: "The Iksims is dazed and it takes a while to come back, it takes 7 damage" },
+  { id: 7, name: "Frostbite", damage: 1, damageOverTime: true, effect: "Does 1 damage", description: "The Iksims acquires frostbite and it takes 1 damage from this turn on" },
+  { id: 8, name: "Icicle", damage: 5, effect: "Does 5 damage once", description: "An icicle impales the Iksims and it takes 5 damage" },
+  { id: 9, name: "Ice Storm", damage: 7, effect: "Does 7 damage once", description: "The Iksims is struck by an ice storm and it takes 7 damage" },
 ];
 
 EncounterScreen.IMPACT_DELAY_FRAMES = 90;
