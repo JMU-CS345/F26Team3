@@ -30,13 +30,13 @@ class TitleScreen {
 
     fill(75, 1, 80);
     textSize(40);
-    text("MageQuest", 500, 80);
+    text("Smiski's MageQuest", 500, 80);
 
-    textSize(20);
+    textSize(25);
     text("Hello Traveler! ", 500, 150);
-    text("This game will allow you to become magical mage on a quest to defeat the evil boss", 500, 200);
-    text("Dungeons full of foes await you, as well as treasures beyond your wildest dreams", 500, 220);
-    text("Solve puzzles, defeat enemies and collect items to complete your noble quest", 500, 240);
+    text("This game will allow you to become Smiski Mage on a quest to defeat the evil enemies", 500, 200);
+    text("Once you defeat a foe, you can open treasure chests full of coins (and sometimes health!)", 500, 230);
+    text("Use coins to buy potions to level up your Smiski Mage and have fun!", 500, 260);
 
     this.drawPlayButton();
     this.drawFlowers();
@@ -72,8 +72,7 @@ class TitleScreen {
     // fire flowers 
     drawImg(this.fire, 40, 300, 40, 40);
     drawImg(this.fire, 800, 450, 40, 40);
-    drawImg(this.fire, 300, 50, 40, 40);
-    drawImg(this.fire, 950, 200, 40, 40);
+    drawImg(this.fire, 280, 50, 40, 40);
     drawImg(this.fire, 550, 320, 40, 40);
 
     //ice flowers
