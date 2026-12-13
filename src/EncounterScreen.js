@@ -261,7 +261,7 @@ class EncounterScreen {
   performEnemySpell() {
     this.lastEnemySpell = this.getEnemySpell();
     const damage = this.applySpell(this.lastEnemySpell, this.player, "player");
-    this.message = `Enemy cast ${this.lastEnemySpell.name}: ${damage} damage.`;
+    this.message = `Iksims casts ${this.lastEnemySpell.name}: ${damage} damage.`;
     if (this.player.HealthBar.isDepleted()) {
       this.finish("lost");
       return;
@@ -393,7 +393,7 @@ class EncounterScreen {
     if (result === "won") {
       this.player.addKey();
       // health potions now come from chests (see Chests.HEALTH_POTION_DROP_CHANCE)
-      this.message = "Victory! The enemy dropped a key.";
+      this.message = "Victory! The Iksims dropped a key.";
     } else {
       this.coinsLost = Math.ceil(this.player.getCoins() * 0.75);
       this.player.removeCoins(this.coinsLost);
@@ -459,7 +459,7 @@ class EncounterScreen {
     fill(255, 242, 210);
     textSize(30);
     text(
-      this.kind === "enemy" ? "Enemy Encounter" : "Chest Encounter",
+      this.kind === "enemy" ? "Iksims Encounter" : "Chest Encounter",
       this.width / 2,
       53
     );
@@ -533,7 +533,7 @@ class EncounterScreen {
     fill(255, 242, 210);
     textSize(18);
     text("You", 170, 78);
-    text("Enemy", this.width - 170, 78);
+    text("Iksims", this.width - 170, 78);
     if (this.enemy.isMiniBoss) {
       text("Mini Boss", this.width - 170, 58);
     }
