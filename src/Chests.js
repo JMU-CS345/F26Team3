@@ -175,7 +175,7 @@ class Chests {
 Chests.MIN_COINS = 2;
 Chests.MAX_COINS = 4;
 // Chance (0 to 1) that opening a chest also gives a health potion.
-Chests.HEALTH_POTION_DROP_CHANCE = 0.5;
+Chests.HEALTH_POTION_DROP_CHANCE = 0.3;
 
 if (typeof window !== "undefined") {
   window.Chests = Chests;
