@@ -338,6 +338,68 @@ describe("Enemy combat encounters", function () {
     expect(enemy.HealthBar.currentHealth).toBe(enemy.HealthBar.maxHealth);
   });
 
+  it("keeps every spell effect short enough to fit on one line of its card", function () {
+    // The effect text sits in a 196px by 30px box. If it wraps to two lines, p5 drops
+    // BOTH lines and the card shows a blank gap, so long effect text silently vanishes.
+    const MAX_EFFECT_LENGTH = 26;
+
+    EncounterScreen.spellBook.forEach(function (spell) {
+      expect(spell.effect.length)
+        .withContext(spell.name + ": " + spell.effect)
+        .toBeLessThanOrEqual(MAX_EFFECT_LENGTH);
+    });
+  });
+
+  it("draws each spell's effect line without a size-limited text box", function () {
+    const globalNames = [
+      "CENTER", "LEFT", "fill", "noStroke", "pop", "push", "rect",
+      "stroke", "strokeWeight", "text", "textAlign", "textSize",
+    ];
+    const originalGlobals = {};
+    globalNames.forEach(function (name) {
+      originalGlobals[name] = globalThis[name];
+    });
+    const textCalls = [];
+    globalThis.CENTER = 3;
+    globalThis.LEFT = 37;
+    ["fill", "noStroke", "pop", "push", "rect", "stroke", "strokeWeight",
+      "textAlign", "textSize"].forEach(function (name) {
+      globalThis[name] = function () {};
+    });
+    globalThis.text = function () {
+      textCalls.push(Array.from(arguments));
+    };
+
+    try {
+      screen.drawSpellButtons();
+    } finally {
+      globalNames.forEach(function (name) {
+        if (originalGlobals[name] === undefined) {
+          delete globalThis[name];
+        } else {
+          globalThis[name] = originalGlobals[name];
+        }
+      });
+    }
+
+    expect(screen.spells.length).toBeGreaterThan(0);
+    screen.spells.forEach(function (spell) {
+      const call = textCalls.find(function (args) { return args[0] === spell.effect; });
+      expect(call).withContext(spell.name + " effect line").toBeDefined();
+      // p5 silently drops wrapped lines that don't fit a (width, height) box, so the
+      // effect is drawn with only x and y to make sure it can never disappear
+      expect(call.length).withContext(spell.name + " effect args").toBe(3);
+    });
+  });
+
+  it("describes every tick spell as doing 1 damage", function () {
+    EncounterScreen.spellBook
+      .filter(function (spell) { return spell.damageOverTime; })
+      .forEach(function (spell) {
+        expect(spell.effect).toBe("Does 1 damage");
+      });
+  });
+
   it("shows a locked chest message when no key is available", function () {
     screen.open("chest", { image: null }, player, enemy);
     screen.showChestLocked();
