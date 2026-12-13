@@ -548,7 +548,11 @@ class EncounterScreen {
 
     // Newer art: one combined image that already shows both fighters
     if (this.player.fightImg) {
-      drawImg(this.player.fightImg, 100, 120, 800, 480);
+      if (this.enemy.isMiniBoss) {
+        drawImg(this.player.mBimg, 100, 120, 800, 480);
+      } else {
+        drawImg(this.player.fightImg, 100, 120, 800, 480);
+      }
       return;
     }
 

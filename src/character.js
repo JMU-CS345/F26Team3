@@ -1,7 +1,7 @@
 class character {
   static #instance = null;
 
-  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}, fightImg) {
+  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}, fightImg, mBimg) {
     if (character.#instance) return character.#instance;
     character.#instance = this;
 
@@ -15,6 +15,7 @@ class character {
     this.directionOrder = animConfig.directionOrder ?? ["front", "right", "back", "left"];
 
     this.fightImg = fightImg;
+    this.mBimg = mBimg;
 
     this.frameCount = animConfig.frameCount ?? 3;
     this.frameDelay = animConfig.frameDelay ?? 8;
@@ -231,10 +232,13 @@ class character {
   setFightImg(flower) {
     if (flower === 1) {
       this.fightImg = mindFight;
+      this.mBimg = mindMB;
     } else if (flower === 2) {
       this.fightImg = fireFight;
+      this.mBimg = fireMB;
     } else {
       this.fightImg = iceFight;
+      this.mBimg = iceMB;
     }
   }
 }
