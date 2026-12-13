@@ -322,7 +322,7 @@ describe("Enemy combat encounters", function () {
 
     expect(screen.lastEnemySpell.id).toBe(1);
     expect(player.HealthBar.currentHealth).toBe(99);
-    expect(screen.message).toBe("Enemy cast Ignite: 1 damage.");
+    expect(screen.message).toBe("Iksims casts Ignite: 1 damage.");
     expect(player.poison).toBeTrue();
     expect(screen.enemyShakeFrames).toBe(0);
     expect(screen.playerShakeFrames).toBe(
@@ -615,7 +615,7 @@ describe("Enemy combat encounters", function () {
       expect(player.HealthBar.currentHealth)
         .toBe(100 - expectedDamage[index]);
       expect(screen.message)
-        .toBe(`Enemy cast ${spell.name}: ${expectedDamage[index]} damage.`);
+        .toBe(`Iksims casts ${spell.name}: ${expectedDamage[index]} damage.`);
 
       if (spell.damageOverTime) {
         expect(screen.tickOngoingDamage(player, "player")).toBe(1);
@@ -761,7 +761,7 @@ describe("Enemy combat encounters", function () {
     expect(player.keys).toBe(1);
     expect(player.healthPotions).toBe(0);
     expect(player.HealthBar.currentHealth).toBe(20);
-    expect(screen.message).toBe("Victory! The enemy dropped a key.");
+    expect(screen.message).toBe("Victory! The Iksims dropped a key.");
   });
 
   it("remembers whether a chest also gave a health potion", function () {
