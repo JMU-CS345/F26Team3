@@ -35,7 +35,7 @@ class TitleScreen {
     textSize(25);
     text("Hello Traveler! ", 500, 150);
     text("This game will allow you to become Smiski Mage on a quest to defeat the evil Iksims", 500, 200);
-    text("Once you defeat a foe, you can open treasure chests full of coins (and sometimes health!)", 500, 230);
+    text("Once you defeat an Iksim, you can open treasure chests full of coins (and sometimes health!)", 500, 230);
     text("Use coins to buy potions to level up your Smiski Mage and have fun!", 500, 260);
 
     this.drawPlayButton();
