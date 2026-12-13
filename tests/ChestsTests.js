@@ -82,8 +82,8 @@ describe("Chest health potions", () => {
     expect(chest.droppedPotion).toBeFalse();
   });
 
-  it("drops a health potion 50% of the time", () => {
-    expect(Chests.HEALTH_POTION_DROP_CHANCE).toBe(0.5);
+  it("drops a health potion 30% of the time", () => {
+    expect(Chests.HEALTH_POTION_DROP_CHANCE).toBe(0.3);
     let drops = 0;
     for (let step = 0; step < 100; step++) {
       player.keys = 1;
@@ -92,7 +92,7 @@ describe("Chest health potions", () => {
       openWithRoll((step + 0.5) / 100);
       drops += player.potionsFound;
     }
-    expect(drops).toBe(50);
+    expect(drops).toBe(30);
   });
 
   it("never gives a potion from a chest that stays shut", () => {

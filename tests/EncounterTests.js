@@ -321,8 +321,8 @@ describe("Enemy combat encounters", function () {
     advanceCombatFrames(1);
 
     expect(screen.lastEnemySpell.id).toBe(1);
-    expect(player.HealthBar.currentHealth).toBe(97);
-    expect(screen.message).toBe("Enemy cast Ignite: 3 damage.");
+    expect(player.HealthBar.currentHealth).toBe(99);
+    expect(screen.message).toBe("Enemy cast Ignite: 1 damage.");
     expect(player.poison).toBeTrue();
     expect(screen.enemyShakeFrames).toBe(0);
     expect(screen.playerShakeFrames).toBe(
@@ -385,16 +385,17 @@ describe("Enemy combat encounters", function () {
     expect(player.HealthBar.currentHealth).toBe(100);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
-    expect(player.HealthBar.currentHealth).toBe(97);
+    expect(player.HealthBar.currentHealth).toBe(99);
     screen.castSpell(3);
-    expect(player.HealthBar.currentHealth).toBe(97);
+    expect(player.HealthBar.currentHealth).toBe(99);
 
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES);
     expect(enemy.HealthBar.currentHealth).toBe(startHealth - 9);
-    expect(player.HealthBar.currentHealth).toBe(97);
+    expect(player.HealthBar.currentHealth).toBe(99);
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES * 2);
     expect(enemy.HealthBar.currentHealth).toBe(startHealth - 9);
-    expect(player.HealthBar.currentHealth).toBe(91);
+    // one poison tick (1) plus the enemy's next Ignite (1)
+    expect(player.HealthBar.currentHealth).toBe(97);
   });
 
   it("stacks repeated casts through complete combat turns", function () {
@@ -529,7 +530,7 @@ describe("Enemy combat encounters", function () {
   });
 
   it("applies every enemy spell's damage accurately to the player", function () {
-    const expectedDamage = [3, 15, 21, 3, 15, 21, 3, 15, 21];
+    const expectedDamage = [1, 5, 7, 1, 5, 7, 1, 5, 7];
 
     EncounterScreen.spellBook.forEach(function (spell, index) {
       player.HealthBar.heal(player.HealthBar.maxHealth);
@@ -555,31 +556,22 @@ describe("Enemy combat encounters", function () {
         .toBe(`Enemy cast ${spell.name}: ${expectedDamage[index]} damage.`);
 
       if (spell.damageOverTime) {
-        expect(screen.tickOngoingDamage(player, "player")).toBe(3);
+        expect(screen.tickOngoingDamage(player, "player")).toBe(1);
         expect(player.HealthBar.currentHealth)
-          .toBe(100 - expectedDamage[index] - 3);
+          .toBe(100 - expectedDamage[index] - 1);
       }
     });
   });
 
-  it("uses the existing tier-based enemy damage multipliers", function () {
-    player.inventory = [1];
-    expect(screen.getEnemyDamageMultiplier()).toBe(2);
+  it("deals the same spell damage no matter how many spells the player owns", function () {
+    const fireball = EncounterScreen.spellBook[1];
+    const inventories = [[1], [1, 2], [1, 2, 3], [1, 2, 3, 4, 5, 6, 7, 8, 9]];
 
-    player.inventory = [2];
-    expect(screen.getEnemyDamageMultiplier()).toBe(2);
-
-    player.inventory = [3];
-    expect(screen.getEnemyDamageMultiplier()).toBe(3);
-
-    player.inventory = [1, 2];
-    expect(screen.getEnemyDamageMultiplier()).toBe(3);
-
-    player.inventory = [1, 2, 3];
-    expect(screen.getEnemyDamageMultiplier()).toBe(3);
-
-    player.inventory = [1, 2, 3, 4];
-    expect(screen.getEnemyDamageMultiplier()).toBe(4);
+    inventories.forEach(function (inventory) {
+      player.inventory = inventory;
+      player.HealthBar.heal(player.HealthBar.maxHealth);
+      expect(screen.applySpell(fireball, player, "player")).toBe(5);
+    });
   });
 
   it("weights enemy spell tiers toward low spells", function () {
@@ -611,14 +603,14 @@ describe("Enemy combat encounters", function () {
     }
   });
 
-  it("makes a single tick spell unable to outlast enemy damage", function () {
+  it("hits once with an enemy tick spell and then ticks for 1", function () {
     player.inventory = [1];
     screen.performEnemySpell();
 
     expect(screen.lastEnemySpell.id).toBe(1);
+    expect(player.HealthBar.currentHealth).toBe(99);
+    expect(screen.tickOngoingDamage(player, "player")).toBe(1);
     expect(player.HealthBar.currentHealth).toBe(98);
-    expect(screen.tickOngoingDamage(player, "player")).toBe(2);
-    expect(player.HealthBar.currentHealth).toBe(96);
   });
 
   it("finishes an enemy tick to the player before applying a queued spell", function () {
@@ -667,7 +659,7 @@ describe("Enemy combat encounters", function () {
     advanceCombatFrames(EncounterScreen.IMPACT_DELAY_FRAMES);
 
     expect(screen.lastEnemySpell.id).toBe(9);
-    expect(player.HealthBar.currentHealth).toBe(79);
+    expect(player.HealthBar.currentHealth).toBe(93);
   });
 
   it("marks the Smiski defeated when an enemy spell depletes its health", function () {

@@ -260,12 +260,7 @@ class EncounterScreen {
 
   performEnemySpell() {
     this.lastEnemySpell = this.getEnemySpell();
-    const damage = this.applySpell(
-      this.lastEnemySpell,
-      this.player,
-      "player",
-      this.getEnemyDamageMultiplier()
-    );
+    const damage = this.applySpell(this.lastEnemySpell, this.player, "player");
     this.message = `Enemy cast ${this.lastEnemySpell.name}: ${damage} damage.`;
     if (this.player.HealthBar.isDepleted()) {
       this.finish("lost");
@@ -276,24 +271,7 @@ class EncounterScreen {
     this.phaseFrames = 0;
   }
 
-  getEnemyDamageMultiplier() {
-    const ownedSpells = Array.from(new Set(this.player.inventory || []));
-    const spellCount = ownedSpells.length;
-    const additionalSpells = Math.max(0, spellCount - 1);
-    const highestTier = ownedSpells.reduce((tier, spellId) => {
-      const spellTier = spellId % 3 === 0 ? 3 : spellId % 3;
-      return Math.max(tier, spellTier);
-    }, 1);
-    const tierMultiplier =
-      EncounterScreen.ENEMY_TIER_DAMAGE_MULTIPLIERS[highestTier];
-    const damageMultiplier =
-      tierMultiplier +
-      additionalSpells *
-        EncounterScreen.ENEMY_DAMAGE_MULTIPLIER_PER_SPELL;
-    return Math.ceil(damageMultiplier);
-  }
-
-  applySpell(spell, target, targetSide, damageMultiplier = 1) {
+  applySpell(spell, target, targetSide) {
     if (spell.damageOverTime) {
       const currentStacks = target.poisonStacks || 0;
       target.poisonStacks = currentStacks + 1;
@@ -303,24 +281,16 @@ class EncounterScreen {
       const effect = {
         id: spell.id,
         name: spell.name,
-        damagePerTick: Math.ceil(1 * damageMultiplier),
+        damagePerTick: 1,
       };
       stackEffects.push(effect);
       target.poisonStackEffects = stackEffects;
       target.subsequentEffects = stackEffects.slice();
       target.poisonTickDamage = stackEffects.length;
       target.poison = true;
-      return this.damageTarget(
-        target,
-        Math.ceil(spell.damage * damageMultiplier),
-        targetSide
-      );
+      return this.damageTarget(target, spell.damage, targetSide);
     }
-    return this.damageTarget(
-      target,
-      Math.ceil(spell.damage * damageMultiplier),
-      targetSide
-    );
+    return this.damageTarget(target, spell.damage, targetSide);
   }
 
   tickOngoingDamage(target, targetSide) {
@@ -715,12 +685,6 @@ EncounterScreen.spellBook = [
 EncounterScreen.IMPACT_DELAY_FRAMES = 90;
 EncounterScreen.SHAKE_DURATION_FRAMES = 14;
 EncounterScreen.DOT_TICK_DELAY_FRAMES = 10;
-EncounterScreen.ENEMY_TIER_DAMAGE_MULTIPLIERS = {
-  1: 1.5,
-  2: 2,
-  3: 2.5,
-};
-EncounterScreen.ENEMY_DAMAGE_MULTIPLIER_PER_SPELL = 0.25;
 // Chance (out of the total) that the enemy casts a low, mid or high tier spell.
 // Low = the 5 coin spells, mid = the 10 coin spells, high = the 15 coin spells.
 EncounterScreen.ENEMY_TIER_WEIGHTS = { 1: 50, 2: 30, 3: 20 };
