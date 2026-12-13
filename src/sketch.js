@@ -142,7 +142,7 @@ async function setup() {
     enemyPlaceholderImage = await loadImg('./src/assets/placeholders/enemy.svg');
     chestImage = await loadImg('./src/assets/sprites/Chest.png');
     coinImage = await loadImg('./src/assets/sprites/Smiski-Coin.png');
-    fightScreenImage = await loadImg('./src/assets/placeholders/fight-screen.svg');
+    fightScreenImage = await loadImg('./src/assets/environment/Encounter_Background.png');
 
     // SMISKI SPRITES
     greySmisSheet = await loadImg('./src/assets/sprites/Grey-Smiski-Walk.png');
