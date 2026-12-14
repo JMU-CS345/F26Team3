@@ -1,7 +1,7 @@
 class character {
   static #instance = null;
 
-  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}) {
+  constructor(startX, startY, width, height, speed, spriteSheet, animConfig = {}, fightImg, mBimg) {
     if (character.#instance) return character.#instance;
     character.#instance = this;
 
@@ -14,6 +14,9 @@ class character {
     this.sheetCols = animConfig.cols ?? 3;
     this.directionOrder = animConfig.directionOrder ?? ["front", "right", "back", "left"];
 
+    this.fightImg = fightImg;
+    this.mBimg = mBimg;
+
     this.frameCount = animConfig.frameCount ?? 3;
     this.frameDelay = animConfig.frameDelay ?? 8;
     this.idleFrame = animConfig.idleFrame ?? 0;
@@ -24,6 +27,20 @@ class character {
     this.frameTimer = 0;
     this.isMoving = false;
 
+    // spellbook
+    this.inventory = [];
+    this.wallet = 0;
+    this.keys = 0;
+    this.healthPotions = 0;
+
+    this.HealthBar = new HealthBar(100, 100, 50, 200, 20);
+    this.poison = false; // if player casts a spell that does dmg over time this flag is true;
+    this.poisonStacks = 0;
+    this.poisonTickDamage = 0;
+    this.poisonSpellName = "";
+    this.poisonedAtTurn = 0;
+    this.subsequentEffects = [];
+    this.poisonStackEffects = [];
     this.setSpriteSheet(spriteSheet);
   }
 
@@ -122,6 +139,10 @@ class character {
     this.currentImg = this.imgMap.front ?? Object.values(this.imgMap)[0] ?? null;
   }
 
+  setPoison(bool) {
+    this.poison = bool; // type safe?
+  }
+
   checkCollision(px, py) {
     if (!this.dungeon) return false;
     const { left, right, top, bottom } = this.#tileBounds(px, py);
@@ -137,6 +158,52 @@ class character {
   getPos() { return { x: this.pos.x, y: this.pos.y }; }
   setPos(x, y) { this.pos.x = x; this.pos.y = y; }
   setSize(height, width) { this.h = height; this.w = width; }
+
+  // ---Spell utils---
+  // returns true if the spell was added, false if the player already owns it
+  addSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new Error("addSpell expects an int between 1 and 9");
+    }
+    if (this.inventory.includes(spellID)) return false;
+    this.inventory.push(spellID);
+    return true;
+  }
+
+  hasSpell(spellID) {
+    if (!this.isValidId(spellID)) {
+      throw new Error("hasSpell expects an int between 1 and 9");
+    }
+    return this.inventory.includes(spellID);
+  }
+  // resets player spells to only have the first spell
+  clearSpells() { this.inventory = [this.inventory.slice()]; }
+  // completely wipes player spells (for death)
+  wipeSpells() { this.inventory = []; }
+
+  // helper method for utils
+  isValidId(spellID) { return Number.isInteger(spellID) && spellID <= 9 && spellID > 0; }
+
+  // ---COINS---
+  addCoins(val) { this.wallet += val; }
+  removeCoins(val) { this.wallet -= val; }
+  setCoins(val) { this.wallet = val; } // is this type safe?
+  getCoins() { return this.wallet; }
+  addKey() { this.keys++; }
+  hasKey() { return this.keys > 0; }
+  useKey() {
+    if (!this.hasKey()) return false;
+    this.keys--;
+    return true;
+  }
+  addHealthPotion() { this.healthPotions++; }
+  useHealthPotion() {
+    if (this.healthPotions <= 0) return 0;
+    this.healthPotions--;
+    const healAmount = Math.ceil(this.HealthBar.maxHealth * 0.8);
+    this.HealthBar.heal(healAmount);
+    return healAmount;
+  }
 
   drawCharacter(frameIndex = this.frameIndex, frameCount = this.frameCount) {
     const img = this.currentImg;
@@ -160,5 +227,18 @@ class character {
       right >= this.dungeon.width - 1 ||
       bottom >= this.dungeon.height - 1
     );
+  }
+
+  setFightImg(flower) {
+    if (flower === 1) {
+      this.fightImg = mindFight;
+      this.mBimg = mindMB;
+    } else if (flower === 2) {
+      this.fightImg = fireFight;
+      this.mBimg = fireMB;
+    } else {
+      this.fightImg = iceFight;
+      this.mBimg = iceMB;
+    }
   }
 }

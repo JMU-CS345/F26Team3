@@ -1,8 +1,11 @@
 class WhichSmiski {
-    constructor() {
+    constructor(traumatize, ignite, frostBite) {
         this.selectedSmiski = true;
         this.flower = 2;
-        this.btn = { x: 500, y: 400, w: 200, h: 60 };
+        this.btn = { x: 500, y: 500, w: 200, h: 60 };
+        this.traumatize = traumatize;
+        this.ignite = ignite;
+        this.frostBite = frostBite;
     }
 
     setFlower(flow) {
@@ -57,6 +60,21 @@ class WhichSmiski {
         }
     }
 
+    setPotion(smiski) {
+        // add mind potion to mind smiski
+        if (mageSelectScreen.fChoice === 1) {
+            smiski.addSpell(4);
+        }
+        // add fire potion to fire smiski
+        if (mageSelectScreen.fChoice === 2) {
+            smiski.addSpell(1);
+        }
+        // add ice potion to ice smiski
+        if (mageSelectScreen.fChoice === 3) {
+            smiski.addSpell(7);
+        }
+    }
+
     drawWhichSmiski() {
         push();
         if (this.flower === 1) {
@@ -65,7 +83,9 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the mind", 500, 300);
+            text("You are a Smiski of the mind", 500, 100);
+            text("You receive a potion of Traumatize to start!", 500, 175);
+            drawImg(this.traumatize, 400, 225, 200, 200);
         }
         else if (this.flower === 2) {
             background(219, 142, 102);
@@ -73,7 +93,9 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the flames", 500, 300);
+            text("You are a Smiski of the flames", 500, 100);
+            text("You receive a potion of Ignite to start!", 500, 175);
+            drawImg(this.ignite, 400, 225, 200, 200);
         }
         else if (this.flower === 3) {
             background(163, 192, 223);
@@ -81,7 +103,10 @@ class WhichSmiski {
             textAlign(CENTER, CENTER)
             textFont('Georgia')
             textSize(50);
-            text("You are a Smiski of the frost", 500, 300);
+            text("You are a Smiski of the frost", 500, 100);
+            text("You receive a potion of Frostbite to start!", 500, 175);
+            drawImg(this.frostBite, 400, 225, 200, 200);
+
 
         } else {
             background(0);
